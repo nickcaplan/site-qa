@@ -15,12 +15,15 @@ No control may change size, shape or position between its states (idle, hover, f
 - **Pass:** nothing moves or resizes. Any change blocks a pass, even if it looks fine.
 
 ## Button labels and trailing icons
-Nick's rule, 27 December 2026.
-- A pill or CTA button with a trailing icon centres its label between the button's left edge and the icon. Centring the label and icon together as a group fails, because the label then sits right of the space it should occupy.
-- The icon keeps real space from the right edge: about 1rem on desktop, and never tight against the curved edge on a phone.
+Nick's rule, 27 December 2026. This supersedes the earlier "label centred between the left edge and the icon" lane and any fixed far-right icon slot, including the FOA pill rule.
+- On a button or CTA that carries an icon, the icon sits immediately after the words with a normal small gap, and the label and the icon are centred together as one group.
+- The icon is always on the right of the label. A leading icon on a button or a button-styled link is a finding.
+- The icon carries the same visual weight as the label. A faint or muted arrow that leaves the button looking unbalanced fails even when the geometry passes.
+- The icon never wraps onto a line of its own; at enlarged text the label wraps and the icon stays with the last line.
 - Exceptions: plain text links such as a footer "Say hello"; list rows and cards whose arrow sits at the far edge; cookie banner controls, which keep their own pattern.
-- Measure in the browser: the label's centre against the midpoint of the left edge to the icon's left edge, the gap from the label's right edge to the icon, and the icon's gap to the right edge. Report the numbers, not an impression. Ignore visually hidden text inside the button, such as "(opens in a new tab)": it inflates the label range and can hide a real imbalance.
-- **Pass:** the label centre is within about 2px of that midpoint, the label never reaches the icon, and the icon's right gap is at least 16px on a phone.
+- Measure in the browser: the gap from the label's right edge to the icon (a normal word space, not a lane), and the centre of the label-plus-icon group against the button's centre. Report the numbers, not an impression. Ignore visually hidden text inside the button, such as "(opens in a new tab)": it inflates the label range and can hide a real problem.
+- **Pass:** the group centre is within about 2px of the button centre, the gap to the icon is small and consistent with the button's own spacing, the icon is fully on the same line as the label, and no icon sits left of a label.
+- Compare the rendered button against its before image before passing it, and say what you compared. Each site's repository carries a regression test that fails if a left-side icon returns or the icon breaks away from its label.
 
 ## Interaction
 Use keyboard only through the main journeys; focus is visible and returns sensibly after menus and dialogs close. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
