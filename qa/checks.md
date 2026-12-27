@@ -14,7 +14,7 @@ No control may change size, shape or position between its states (idle, hover, f
 - **Pass:** nothing moves or resizes. Any change blocks a pass, even if it looks fine.
 
 ## Interaction
-Use keyboard only through the main journeys; focus is visible and returns sensibly after menus and dialogs close. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
+Use keyboard only through the main journeys; focus is visible when a control is reached by keyboard and absent after a pointer click on public sites, and returns sensibly after menus and dialogs close. The private Dashboard has no keyboard focus at all (Nick, 21 and 23 December 2026); do not apply that to public sites. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
 
 ## Links and content
 - Every internal link, anchor, image, document and audio file resolves. Redirect chains end somewhere useful.
@@ -28,3 +28,15 @@ Use keyboard only through the main journeys; focus is visible and returns sensib
 
 ## Page speed
 Compare like for like (phone, then desktop; cold, then warm). Flag a measured slowdown against the last run or a pre-merge baseline. If there is no baseline, say "unmeasured", not "no impact".
+
+## Screen rules
+
+Every screen is checked against the [design rules register](design-rules.md): one fact once, one "Last updated" as the final element, nothing rendered with nothing to show, ordinal dates, no control alone on a row, one dominant element, one style per control type, phone density, desktop as its own layout, and keyboard-only focus rings. Thirteen rules have an automated check (ten blocking, three advisory); rules 6 to 9 are review-only with a rubric.
+
+Run the shared checks against the built site on every pre-merge gate, on the changed routes:
+
+```
+node qa/screen-rules.mjs --base http://127.0.0.1:8000 --routes /,/changed-page/
+```
+
+Report its findings with the other evidence, and say which routes and widths were covered. A rule the check cannot judge is a review item, not a pass.
