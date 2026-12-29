@@ -31,6 +31,7 @@ Independently verify the deployed revision and its behaviour on the intended sit
 
 ## Files
 - `README.md`: this file, scope, runs, limits and reporting.
+- `merge-gate.md`: the QA and code review merge gate every site uses, with the verdict format, the workflow to copy and the setting that switches it on.
 - `checks.md`: checks that apply to every site (widths, text size, themes, stable controls, links, speed, security).
 - `slopstrap.md`: the 17-item visual and copy checklist.
 - `foa.md`: local Friends of Ashley coverage. [Sam](sam.md), [Compass](compass.md) and [WBN](wbn.md) keep their existing checks until each is explicitly migrated to the product's own overlay or retired. Do not add new product policy to these carryover notes. WBN retains the 12 px setup spacing floor at 320 and 390 px and with 200% text, stable controls and clock, reload and low-time state checks. Do not run WBN tests that send data to third parties.
