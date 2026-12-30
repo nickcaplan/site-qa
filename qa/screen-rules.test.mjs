@@ -147,7 +147,63 @@ const CLEAN = `<!doctype html>
 </html>
 `;
 
-const pages = { '/faults': FAULTS, '/clean': CLEAN };
+// Phone width uses a 25% minimum and desktop 15%, so each needs a fixture that
+// sits exactly on its boundary and one just under it. The card is a fixed width
+// and the image keeps its own aspect, so the share is exact.
+const PHONE_THRESHOLDS = `<!doctype html>
+<html lang='en-GB'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Screen rules fixture: phone inset thresholds</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  .card { box-sizing: border-box; width: 200px; border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thresholds</h1>
+  <div class='card project'>
+    <h2>At the minimum</h2>
+    <div class='phone'><img id='phone-at' src='data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27390%27%20height%3D%27844%27%3E%3Crect%20width%3D%27390%27%20height%3D%27844%27%20fill%3D%27%230b3920%27%2F%3E%3C%2Fsvg%3E' alt='At the minimum' style='width:50px;height:auto' width='50'></div>
+  </div>
+  <div class='card project'>
+    <h2>Under the minimum</h2>
+    <div class='phone'><img id='phone-under' src='data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27390%27%20height%3D%27844%27%3E%3Crect%20width%3D%27390%27%20height%3D%27844%27%20fill%3D%27%230b3920%27%2F%3E%3C%2Fsvg%3E' alt='Under the minimum' style='width:49px;height:auto' width='49'></div>
+  </div>
+</main>
+</body>
+</html>
+`;
+const DESKTOP_THRESHOLDS = `<!doctype html>
+<html lang='en-GB'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Screen rules fixture: phone inset thresholds</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  .card { box-sizing: border-box; width: 800px; border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thresholds</h1>
+  <div class='card project'>
+    <h2>At the minimum</h2>
+    <div class='phone'><img id='desk-at' src='data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27390%27%20height%3D%27844%27%3E%3Crect%20width%3D%27390%27%20height%3D%27844%27%20fill%3D%27%230b3920%27%2F%3E%3C%2Fsvg%3E' alt='At the minimum' style='width:120px;height:auto' width='120'></div>
+  </div>
+  <div class='card project'>
+    <h2>Under the minimum</h2>
+    <div class='phone'><img id='desk-under' src='data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27390%27%20height%3D%27844%27%3E%3Crect%20width%3D%27390%27%20height%3D%27844%27%20fill%3D%27%230b3920%27%2F%3E%3C%2Fsvg%3E' alt='Under the minimum' style='width:119px;height:auto' width='119'></div>
+  </div>
+</main>
+</body>
+</html>
+`;
+
+const pages = { '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -184,4 +240,20 @@ test('the faulty page trips every check', async () => {
 test('the clean page has no findings', async () => {
   const { findings } = await audit(options('/clean'));
   assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+});
+
+test('the phone minimum is 25% of the card, inclusive', async () => {
+  const { findings } = await audit({ ...options('/phone-thresholds'), widths: [390], checks: ['phone-inset'] });
+  const flagged = findings.map((f) => f.elements.join(' '));
+  assert.equal(findings.length, 1, `expected one finding, got: ${JSON.stringify(findings.map((f) => f.message))}`);
+  assert.match(flagged[0], /phone-under/, 'the phone just under 25% must be the one flagged');
+  assert.doesNotMatch(flagged[0], /phone-at/, 'a phone exactly at 25% must pass');
+});
+
+test('the desktop minimum is 15% of the card, inclusive', async () => {
+  const { findings } = await audit({ ...options('/desktop-thresholds'), widths: [1440], checks: ['phone-inset'] });
+  const flagged = findings.map((f) => f.elements.join(' '));
+  assert.equal(findings.length, 1, `expected one finding, got: ${JSON.stringify(findings.map((f) => f.message))}`);
+  assert.match(flagged[0], /desk-under/, 'the phone just under 15% must be the one flagged');
+  assert.doesNotMatch(flagged[0], /desk-at/, 'a phone exactly at 15% must pass');
 });
