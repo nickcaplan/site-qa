@@ -37,6 +37,8 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 17 | No "demo" or "test" wording in any UI, outside a product's own staging build. | 11 Dec 2026: no app should say test or demo in its interface. | Every screen; a product's staging build is exempt | `demo-wording` |
 | 18 | No decorative pulsing, blinking or status dots; a countdown or status is stated in words. | 29 Dec 2026: a pulsing dot beside a countdown, which reads as decoration rather than information. | Every screen | Review only: decoration rubric |
 | 19 | A button's icon follows its words: the icon sits immediately after the label and the two are centred together, the icon is never left of the label, never wraps onto a line of its own, and never crowds the right-hand edge. | 27 Dec 2026, two mock-ups of the same button: the second was chosen, replacing the earlier lane rule that centred the label between the left edge and a far-right icon, and it was restated the same day as a standing rule with a sweep across the sites. | Every screen; the exceptions are text links, list rows and cards whose arrow sits at the far edge, and cookie banners | Review only: button icon rubric, plus each site's regression test |
+| 20 | A phone view on a project card shows the whole phone screen at its own proportions, big enough to read, in the same theme as that card's desktop shot, and clear of the card's headline and name. | 27 Dec 2026, project cards on a portfolio site: the phone view was too small to read, one card showed its phone in the opposite theme to its desktop shot, and only one card had a phone view at all. | Every site with project cards | `phone-inset` + review |
+| 21 | A card image is a capture of a working page and shows what the card is meant to show: no broken images, no cookie banner, no wrong crop. Loading is not enough. | 27 Dec 2026, a card image shipped showing a failed page with broken-image icons and a cookie banner over the content. | Every site | Review, plus each site's own card-image parity test |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -95,6 +97,13 @@ Pass: the icon follows the label on the same line, separated by about a word spa
 Review it on the rendered button at 320, 390 and 1440, in every theme the site supports, in idle, hover, focus and pressed states. Compare the gap from the icon to the button's right-hand edge with the button's own padding: an icon closer to the edge than the padding fails. At enlarged text the label wraps and the icon stays with its last line. A faint or muted icon fails even when the geometry passes.
 
 Exceptions: text links, list rows and cards whose arrow sits at the far edge, and cookie banners.
+
+### 20. Phone views on cards
+Pass: the phone screen is shown whole, in its own proportions, at a size where its content can be read, in the same theme as that card's desktop shot, and it does not cover the card's headline or its name. A cropped or stretched phone is a finding, and so is a phone inset smaller than a quarter of its card at phone width or a seventh of it on desktop.
+The `phone-inset` check measures the rendered proportions against the image's own and its share of the card. Theme and what the phone actually shows are review.
+
+### 21. Card images
+Pass: every card image has been opened and looked at, not merely loaded. No broken-image icon, no cookie banner, no half-loaded page, and the crop shows what the card is meant to show. Each site pins this with its own card-image parity test, which compares the rendered card against a committed reference and fails when the image drifts from it.
 
 ## Running the checks
 
