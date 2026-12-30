@@ -99,8 +99,8 @@ Review it on the rendered button at 320, 390 and 1440, in every theme the site s
 Exceptions: text links, list rows and cards whose arrow sits at the far edge, and cookie banners.
 
 ### 20. Phone views on cards
-Pass: the phone screen is shown whole, in its own proportions, at a size where its content can be read, in the same theme as that card's desktop shot, and it does not cover the card's headline or its name. A cropped or stretched phone is a finding, and so is a phone inset smaller than a quarter of its card at phone width or a seventh of it on desktop.
-The `phone-inset` check measures the rendered proportions against the image's own and its share of the card. Theme and what the phone actually shows are review.
+Pass: the phone screen is shown whole, in its own proportions, at a size where its content can be read, in the same theme as that card's desktop shot, and it does not cover the card's headline or its name. A cropped or stretched phone is a finding, and so is a phone inset smaller than 25% of its card at phone width or 15% of it on desktop.
+The `phone-inset` check measures the rendered proportions against the image's own (a 2% tolerance) and the phone's share of its card against those two minimums. Theme and what the phone actually shows are review.
 
 ### 21. Card images
 Pass: every card image has been opened and looked at, not merely loaded. No broken-image icon, no cookie banner, no half-loaded page, and the crop shows what the card is meant to show. Each site pins this with its own card-image parity test, which compares the rendered card against a committed reference and fails when the image drifts from it.
