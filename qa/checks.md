@@ -9,7 +9,9 @@
 - Pairs of buttons keep equal widths, labels stay centred and icons keep a shared edge.
 
 ## Design review: phone and desktop
-Nick's rule, 30 December 2026. Every UI verdict carries two design lines of its own, one for phone and one for desktop, judged on full-page screenshots at the widths below. They are separate from the overflow, clipping and console checks above, and a verdict cannot pass without both. Report the numbers, not an impression: items per row, measured edges, gaps in pixels, and what was compared against.
+Nick's rule, 30 December 2026. Every UI verdict carries two design lines of its own, one for phone and one for desktop, judged on full-page screenshots at the widths named below. They are separate from the overflow, clipping and console checks above, and a verdict cannot pass without both. Report the numbers, not an impression: items per row, measured edges, gaps in pixels, and what was compared against.
+
+Where a page has no list, cards or grid, such as a form, an article or a single-record page, the lines about them are marked not applicable with the reason and the rest are judged as usual. Not applicable is a stated outcome in the verdict, never a silent pass.
 
 ### Phone (320 and 390)
 - **Content on landing:** the first screen shows the page's subject and the first real content, with no more than one heading level above it, and the list or cards start on that screen.
@@ -17,9 +19,9 @@ Nick's rule, 30 December 2026. Every UI verdict carries two design lines of its 
 - **Gaps:** spacing between related blocks is deliberate and consistent. A sentence floating in a wide gap is a finding.
 - **Links:** no naked underlined text used as a link. Use a button, a card, or an icon with an arrow.
 - **Hierarchy:** one dominant element, and every other element at least a step below it in size, weight or colour.
-- **Density:** at least three items of the primary list on the first screen, or the site's documented minimum.
+- **Density:** at least three items of the primary list on the first screen, or the site's documented minimum. A page with no list or cards says so, and this line is not applicable.
 
-### Desktop (1280, 1440 and wider)
+### Desktop (1280, 1440 and 1920)
 - **Stranded cards:** no card, tile or list item left alone on a row with empty space beside it. A last row of one is a finding; the columns are rebalanced.
 - **Uneven rows:** cards in a row share a height, and their internal rows line up with their neighbours'.
 - **Wasted space:** the layout uses the width it has for more information, not wider margins.
@@ -27,7 +29,7 @@ Nick's rule, 30 December 2026. Every UI verdict carries two design lines of its 
 - **Hierarchy:** one dominant element per screen and a consistent step below it. No secondary label is larger or heavier than the thing it labels.
 - **Consistency with sibling pages:** the same control type keeps the same size, weight, icon and position across the site. Compare the changed control with the same control on two other pages before passing.
 
-**Pass:** both lines checked on full-page shots at each width, with the comparison stated. A design finding blocks the pass even when the layout does not overflow and the console is clean.
+**Pass:** both lines checked on full-page shots at each named width, 320 and 390 for phone, 1280, 1440 and 1920 for desktop, with the comparison stated. A design finding blocks the pass even when the layout does not overflow and the console is clean.
 
 ## Stable controls (Nick's rule)
 No control may change size, shape or position between its states (idle, hover, focus, pressed, on and off, paused and running, open and closed, loading, error). Check by measuring each control in each state at 320, 390 and 200% text.
