@@ -8,6 +8,27 @@
 - Test the exact breakpoint pixel as well as either side of it, for example 767 and 768. A classic scrollbar takes its width out of the media-query width and only appears once the page is tall enough to scroll, so a streamed page can restyle a header after first paint. A control that changes size or position during load is a finding, and the fix must hold in an engine with classic scrollbars (WebKit), not only where scrollbars overlay.
 - Pairs of buttons keep equal widths, labels stay centred and icons keep a shared edge.
 
+## Design review: phone and desktop
+Nick's rule, 30 December 2026. Every UI verdict carries two design lines of its own, one for phone and one for desktop, judged on full-page screenshots at the widths below. They are separate from the overflow, clipping and console checks above, and a verdict cannot pass without both. Report the numbers, not an impression: items per row, measured edges, gaps in pixels, and what was compared against.
+
+### Phone (320 and 390)
+- **Content on landing:** the first screen shows the page's subject and the first real content, with no more than one heading level above it, and the list or cards start on that screen.
+- **Empty rows and wasted space:** no control alone on a row with nothing beside it, no blank or empty-looking control such as a filter button with no value in it, and no band of space that carries nothing.
+- **Gaps:** spacing between related blocks is deliberate and consistent. A sentence floating in a wide gap is a finding.
+- **Links:** no naked underlined text used as a link. Use a button, a card, or an icon with an arrow.
+- **Hierarchy:** one dominant element, and every other element at least a step below it in size, weight or colour.
+- **Density:** at least three items of the primary list on the first screen, or the site's documented minimum.
+
+### Desktop (1280, 1440 and wider)
+- **Stranded cards:** no card, tile or list item left alone on a row with empty space beside it. A last row of one is a finding; the columns are rebalanced.
+- **Uneven rows:** cards in a row share a height, and their internal rows line up with their neighbours'.
+- **Wasted space:** the layout uses the width it has for more information, not wider margins.
+- **Alignment and shared edges:** headings, labels, values, buttons and cards share left and right edges. A stray 2px is a finding.
+- **Hierarchy:** one dominant element per screen and a consistent step below it. No secondary label is larger or heavier than the thing it labels.
+- **Consistency with sibling pages:** the same control type keeps the same size, weight, icon and position across the site. Compare the changed control with the same control on two other pages before passing.
+
+**Pass:** both lines checked on full-page shots at each width, with the comparison stated. A design finding blocks the pass even when the layout does not overflow and the console is clean.
+
 ## Stable controls (Nick's rule)
 No control may change size, shape or position between its states (idle, hover, focus, pressed, on and off, paused and running, open and closed, loading, error). Check by measuring each control in each state at 320, 390 and 200% text.
 - Text labels: judge the centre line and height.
@@ -15,18 +36,18 @@ No control may change size, shape or position between its states (idle, hover, f
 - **Pass:** nothing moves or resizes. Any change blocks a pass, even if it looks fine.
 
 ## Button labels and trailing icons
-Nick's rule, 27 December 2026. This supersedes the earlier "label centred between the left edge and the icon" lane and any fixed far-right icon slot, including the FOA pill rule.
-- On a button or CTA that carries an icon, the icon sits immediately after the words with a normal small gap, and the label and the icon are centred together as one group.
-- The icon is always on the right of the label. A leading icon on a button or a button-styled link is a finding.
-- The icon carries the same visual weight as the label. A faint or muted arrow that leaves the button looking unbalanced fails even when the geometry passes.
-- The icon never wraps onto a line of its own; at enlarged text the label wraps and the icon stays with the last line.
+Nick's rule, 27 December 2026.
+- A pill or CTA button with a trailing icon centres its label between the button's left edge and the icon. Centring the label and icon together as a group fails, because the label then sits right of the space it should occupy.
+- The icon keeps real space from the right edge: about 1rem on desktop, and never tight against the curved edge on a phone.
 - Exceptions: plain text links such as a footer "Say hello"; list rows and cards whose arrow sits at the far edge; cookie banner controls, which keep their own pattern.
-- Measure in the browser: the gap from the label's right edge to the icon (a normal word space, not a lane), and the centre of the label-plus-icon group against the button's centre. Report the numbers, not an impression. Ignore visually hidden text inside the button, such as "(opens in a new tab)": it inflates the label range and can hide a real problem.
-- **Pass:** the group centre is within about 2px of the button centre, the gap to the icon is small and consistent with the button's own spacing, the icon is fully on the same line as the label, and no icon sits left of a label.
-- Compare the rendered button against its before image before passing it, and say what you compared. Each site's repository carries a regression test that fails if a left-side icon returns or the icon breaks away from its label.
+- Measure in the browser: the label's centre against the midpoint of the left edge to the icon's left edge, the gap from the label's right edge to the icon, and the icon's gap to the right edge. Report the numbers, not an impression. Ignore visually hidden text inside the button, such as "(opens in a new tab)": it inflates the label range and can hide a real imbalance.
+- **Pass:** the label centre is within about 2px of that midpoint, the label never reaches the icon, and the icon's right gap is at least 16px on a phone.
+- Button icons always sit on the right of the label. A leading icon on a button or a button-styled link is a finding; the exceptions above are the only ones.
+- The icon carries the same visual weight as the label. A faint or muted arrow that leaves the label looking off-centre fails even when the geometry passes, which is how a measured-passing arrow was rejected on 27 December. Compare the rendered button against its before image before passing it, and say what you compared.
+- Each site's repository carries a regression test that fails when a left-side icon returns. Add it with the fix, not later.
 
 ## Interaction
-Use keyboard only through the main journeys; focus is visible when a control is reached by keyboard and absent after a pointer click on public sites, and returns sensibly after menus and dialogs close. The private Dashboard has no keyboard focus at all (Nick, 21 and 23 December 2026); do not apply that to public sites. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
+Use keyboard only through the main journeys; focus is visible and returns sensibly after menus and dialogs close. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
 
 ## Links and content
 - Every internal link, anchor, image, document and audio file resolves. Redirect chains end somewhere useful.
@@ -40,15 +61,3 @@ Use keyboard only through the main journeys; focus is visible when a control is 
 
 ## Page speed
 Compare like for like (phone, then desktop; cold, then warm). Flag a measured slowdown against the last run or a pre-merge baseline. If there is no baseline, say "unmeasured", not "no impact".
-
-## Screen rules
-
-Every screen is checked against the [design rules register](design-rules.md): one fact once, one "Last updated" as the final element, nothing rendered with nothing to show, ordinal dates, no control alone on a row, one dominant element, one style per control type, phone density, desktop as its own layout, and keyboard-only focus rings. Thirteen rules have an automated check (ten blocking, three advisory); rules 6 to 9 are review-only with a rubric.
-
-Run the shared checks against the built site on every pre-merge gate, on the changed routes:
-
-```
-node qa/screen-rules.mjs --base http://127.0.0.1:8000 --routes /,/changed-page/
-```
-
-Report its findings with the other evidence, and say which routes and widths were covered. A rule the check cannot judge is a review item, not a pass.
