@@ -53,6 +53,7 @@ export const CHECKS = {
   'close-label': { severity: 'error', rule: 15, summary: 'A dismiss control is labelled "Close" rather than an X' },
   'filter-label': { severity: 'error', rule: 16, summary: 'A filter control is labelled "Filter"' },
   'demo-wording': { severity: 'error', rule: 17, summary: 'UI copy says "test" or "demo"' },
+  'phone-inset': { severity: 'error', rule: 20, summary: 'A phone view on a card is cropped, stretched, in the wrong theme or too small' },
 };
 const DEFAULT_CHECKS = Object.keys(CHECKS);
 const INTERACTION_CHECKS = new Set(['filter-shift', 'focus-pointer']);
@@ -192,9 +193,34 @@ function collect() {
     })
     .filter((p) => p.height > 40 && p.width > 40 && p.bordered);
 
+  const phones = [...document.querySelectorAll('img')]
+    .filter((el) => {
+      if (!visible(el)) return false;
+      const nw = el.naturalWidth;
+      const nh = el.naturalHeight;
+      if (!nw || !nh || nh <= nw * 1.5) return false;
+      let node = el;
+      for (let i = 0; i < 4 && node; i += 1, node = node.parentElement) {
+        if (/phone|device|mock-?up|mobile/i.test(`${typeof node.className === 'string' ? node.className : ''} ${node.id || ''}`)) return true;
+      }
+      return false;
+    })
+    .map((el) => {
+      const b = box(el);
+      const card = el.closest('[class*="project"], [class*="card"], article, section, li') || el.parentElement;
+      return {
+        path: pathOf(el),
+        width: Math.round(b.width),
+        height: Math.round(b.height),
+        naturalWidth: el.naturalWidth,
+        naturalHeight: el.naturalHeight,
+        containerWidth: card ? Math.round(card.getBoundingClientRect().width) : 0,
+      };
+    });
+
   const favicon = [...document.querySelectorAll('link[rel]')].some((l) => /(^|\s)icon(\s|$)/i.test(l.getAttribute('rel') || '') && l.getAttribute('href'));
 
-  return { blocks, controls, images, panels, favicon, origin: location.origin, title: document.title };
+  return { blocks, controls, images, panels, phones, favicon, origin: location.origin, title: document.title };
 }
 
 function findingsFor(page, name) {
@@ -304,6 +330,20 @@ function findingsFor(page, name) {
       if (url.origin === origin) continue;
       if (c.target === '_blank') continue;
       add(`external link "${(c.text || c.label).slice(0, 40)}" opens in the same tab`, { elements: [c.path] });
+    }
+  }
+
+  if (name === 'phone-inset') {
+    const minShare = page.width <= 500 ? 0.25 : 0.15;
+    for (const ph of page.data.phones) {
+      const natural = ph.naturalWidth / ph.naturalHeight;
+      const shown = ph.width / ph.height;
+      if (Math.abs(shown - natural) / natural > 0.02) {
+        add(`phone view shows ${shown.toFixed(3)} against its own ${natural.toFixed(3)}: cropped or stretched`, { elements: [ph.path] });
+      }
+      if (ph.containerWidth && ph.width / ph.containerWidth < minShare) {
+        add(`phone view is ${Math.round((100 * ph.width) / ph.containerWidth)}% of its card, under the ${Math.round(minShare * 100)}% minimum`, { elements: [ph.path] });
+      }
     }
   }
 
