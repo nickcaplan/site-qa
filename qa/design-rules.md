@@ -36,6 +36,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 16 | One filter icon, no "Filters" label; the chosen value says what is filtered. | 23 Dec 2026: one standard filter icon everywhere, and never label a filter as a filter. | Every screen | `filter-label` |
 | 17 | No "demo" or "test" wording in any UI, outside a product's own staging build. | 11 Dec 2026: no app should say test or demo in its interface. | Every screen; a product's staging build is exempt | `demo-wording` |
 | 18 | No decorative pulsing, blinking or status dots; a countdown or status is stated in words. | 29 Dec 2026: a pulsing dot beside a countdown, which reads as decoration rather than information. | Every screen | Review only: decoration rubric |
+| 19 | A button's icon follows its words: the icon sits immediately after the label and the two are centred together, the icon is never left of the label, never wraps onto a line of its own, and never crowds the right-hand edge. | 27 Dec 2026, two mock-ups of the same button: the second was chosen, replacing the earlier lane rule that centred the label between the left edge and a far-right icon, and it was restated the same day as a standing rule with a sweep across the sites. | Every screen; the exceptions are text links, list rows and cards whose arrow sits at the far edge, and cookie banners | Review only: button icon rubric, plus each site's regression test |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -87,6 +88,13 @@ A dot that only repeats a word already beside it is a finding; so is a pulse use
 
 ### 10. Focus rings
 Public sites: the ring appears when a control is reached by keyboard and not after a pointer click. A product that needs an exception records it in its own overlay; the exception is not applied to public sites.
+
+### 19. Button icon
+Pass: the icon follows the label on the same line, separated by about a word space, and the label-plus-icon group is what reads as centred in the button. The icon is never to the left of the label, never on a line of its own, and never so close to the right-hand edge that a pill's rounded end touches it.
+
+Review it on the rendered button at 320, 390 and 1440, in every theme the site supports, in idle, hover, focus and pressed states. Compare the gap from the icon to the button's right-hand edge with the button's own padding: an icon closer to the edge than the padding fails. At enlarged text the label wraps and the icon stays with its last line. A faint or muted icon fails even when the geometry passes.
+
+Exceptions: text links, list rows and cards whose arrow sits at the far edge, and cookie banners.
 
 ## Running the checks
 
