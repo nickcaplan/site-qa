@@ -84,12 +84,12 @@ A control may be alone only where it is the row's whole purpose: a form's single
 - Body text stays within a readable measure (about 75 characters).
 - Compare the first screen at 1440 with the first screen at 390: desktop shows more, not the same list wider.
 
-### 11. No decorative motion
-Pass: nothing on the screen pulses, blinks or carries a status dot to draw the eye. A countdown, an open or closed state and a live status are written in words or shown with a static marker; motion is reserved for something the reader caused, such as a transition after a tap.
-A dot that only repeats a word already beside it is a finding; so is a pulse used to make a quiet element look alive.
-
 ### 10. Focus rings
 Public sites: the ring appears when a control is reached by keyboard and not after a pointer click. A product that needs an exception records it in its own overlay; the exception is not applied to public sites.
+
+### 18. No decorative motion
+Pass: nothing on the screen pulses, blinks or carries a status dot to draw the eye. A countdown, an open or closed state and a live status are written in words or shown with a static marker; motion is reserved for something the reader caused, such as a transition after a tap.
+A dot that only repeats a word already beside it is a finding; so is a pulse used to make a quiet element look alive.
 
 ### 19. Button icon
 Pass: the icon follows the label on the same line, separated by about a word space, and the label-plus-icon group is what reads as centred in the button. The icon is never to the left of the label, never on a line of its own, and never so close to the right-hand edge that a pill's rounded end touches it.
