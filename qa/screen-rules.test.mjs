@@ -361,7 +361,35 @@ const SAME_SITE_LINK = `<!doctype html>
 </html>
 `;
 
-const pages = { '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+
+// A day toggle that starts expanded: its open state is the page as served, so
+// clicking it collapses the list and there is nothing new to capture.
+const EXPANDED_ON_LOAD = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: expanded on load</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }</style>
+</head>
+<body>
+<main>
+  <h1>Clubs</h1>
+  <button type="button" aria-expanded="true" aria-controls="monday" id="toggle">Monday 2 clubs</button>
+  <ul id="monday"><li>Tag Rugby</li><li>Netball</li></ul>
+</main>
+<script>
+  const toggle = document.getElementById('toggle');
+  const list = document.getElementById('monday');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+    list.hidden = open;
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/expanded-on-load': EXPANDED_ON_LOAD, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -489,4 +517,10 @@ test('--same-site keeps a link to the canonical origin out of the external check
   assert.equal(external.findings.filter((f) => f.check === 'external-new-tab').length, 1, 'the link should be external without --same-site');
   const internal = await audit({ ...options('/same-site-link'), checks: ['external-new-tab'], sameSite: ['https://example.org'] });
   assert.deepEqual(internal.findings.filter((f) => f.check === 'external-new-tab').map((f) => f.message), [], 'a declared same site should not be external');
+});
+
+test('an opener already expanded on load is not a missing capture', async () => {
+  const { findings } = await audit(options('/expanded-on-load'));
+  const nothing = findings.filter((f) => /produced nothing visible/.test(f.message));
+  assert.deepEqual(nothing.map((f) => f.message), [], 'an opener that starts expanded must not be reported as producing nothing');
 });
