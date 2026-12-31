@@ -151,6 +151,7 @@ function collect() {
     blocks.push({
       text,
       path: pathOf(el),
+      record: el.closest('li, article, tr, figure') ? pathOf(el.closest('li, article, tr, figure')) : '',
       tag: el.tagName.toLowerCase(),
       heading: /^h[1-4]$/.test(el.tagName.toLowerCase()),
       inHeader: !!el.closest('header'),
@@ -236,6 +237,21 @@ function collect() {
   return { blocks, controls, images, panels, phones, favicon, origin: location.origin, title: document.title };
 }
 
+// Blocks that sit in different records of a list are separate entries, so a
+// value they share is data rather than a repeated fact: two clubs running the
+// same term, or two events on the same date, must not fail. A repeat inside one
+// record, or in the page's own copy, is still a finding.
+function repeatWithinRecord(list) {
+  const byRecord = new Map();
+  for (const b of list) {
+    const key = b.record || '~page';
+    if (!byRecord.has(key)) byRecord.set(key, []);
+    byRecord.get(key).push(b);
+  }
+  for (const group of byRecord.values()) if (group.length > 1) return group;
+  return [];
+}
+
 function findingsFor(page, name) {
   const out = [];
   const add = (message, item) => out.push({ check: name, rule: CHECKS[name].rule, severity: CHECKS[name].severity, route: page.route, width: page.width, message, ...item });
@@ -256,7 +272,9 @@ function findingsFor(page, name) {
       const isHeading = list.every((b) => b.heading);
       const longEnough = key.length >= 25;
       if (!isHeading && !longEnough) continue;
-      add(`"${list[0].text.slice(0, 80)}" appears ${list.length} times`, { elements: list.map((b) => b.path) });
+      const repeated = repeatWithinRecord(list);
+      if (!repeated.length) continue;
+      add(`"${list[0].text.slice(0, 80)}" appears ${repeated.length} times`, { elements: repeated.map((b) => b.path) });
     }
     const dates = new Map();
     for (const b of contentBlocks) {
@@ -270,7 +288,9 @@ function findingsFor(page, name) {
     for (const [key, list] of dates) {
       if (list.length < 2) continue;
       if (page.allow.some((a) => normalise(a) === key)) continue;
-      add(`the date ${key.replace(' ', ' ')} appears in ${list.length} places`, { elements: [...new Set(list.map((b) => b.path))] });
+      const repeated = repeatWithinRecord(list);
+      if (!repeated.length) continue;
+      add(`the date ${key.replace(' ', ' ')} appears in ${repeated.length} places`, { elements: [...new Set(repeated.map((b) => b.path))] });
     }
     for (const image of page.data.images) {
       const text = normalise(image.parentText);
