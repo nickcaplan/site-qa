@@ -400,7 +400,35 @@ const RECORD_DUPLICATE = `<!doctype html>
 </html>
 `;
 
-const pages = { '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+
+// A day toggle that starts expanded: its open state is the page as served, so
+// clicking it collapses the list and there is nothing new to capture.
+const EXPANDED_ON_LOAD = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: expanded on load</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }</style>
+</head>
+<body>
+<main>
+  <h1>Clubs</h1>
+  <button type="button" aria-expanded="true" aria-controls="monday" id="toggle">Monday 2 clubs</button>
+  <ul id="monday"><li>Tag Rugby</li><li>Netball</li></ul>
+</main>
+<script>
+  const toggle = document.getElementById('toggle');
+  const list = document.getElementById('monday');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+    list.hidden = open;
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -540,4 +568,13 @@ test('a fact stated twice inside one record is still a finding', async () => {
   const { findings } = await audit(options('/record-duplicate'));
   const dup = findings.filter((f) => f.check === 'duplicate-fact');
   assert.ok(dup.length > 0, 'a term stated twice in one record must still be flagged');
+});
+
+test('an opener already expanded on load is captured open, not collapsed and skipped', async () => {
+  const { findings, captures } = await audit(options('/expanded-on-load'));
+  const nothing = findings.filter((f) => /produced nothing visible/.test(f.message));
+  assert.deepEqual(nothing.map((f) => f.message), [], 'an opener that starts expanded must not be reported as producing nothing');
+  const shot = captures.find((c) => /Monday 2 clubs/.test(c.opener || ''));
+  assert.ok(shot, 'the already-expanded opener must be captured for review');
+  assert.notEqual(shot.state, 'none', 'the capture must show the open state, not the collapsed page');
 });
