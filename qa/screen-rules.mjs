@@ -568,13 +568,70 @@ async function interactionFindings(page, name, browserPage) {
         out.push({
           sel: `[data-screen-rules-open="${id}"]`,
           label: (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+          // A disclosure that is already open on load shows its open state on the
+          // page as served, so clicking it has nothing new to reveal.
+          openOnLoad: el.getAttribute('aria-expanded') === 'true' || (el.tagName === 'SUMMARY' && !!el.closest('details')?.open),
         });
         if (out.length >= 6) break;
       }
       return out;
     });
     const nothingVisible = [];
+    const measureOpenState = (sel) => browserPage.evaluate((selector) => {
+      const trigger = document.querySelector(selector);
+      const size = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 ? r : null;
+      };
+      let el = null;
+      for (const named of ['dialog[open]', 'details[open]', '[role="menu"]', '[role="dialog"]', '[role="listbox"]', '[data-item-actions-panel]', '[popover]:popover-open']) {
+        const found = [...document.querySelectorAll(named)].find((n) => size(n));
+        if (found) { el = found; break; }
+      }
+      if (!el && trigger?.getAttribute('aria-controls')) {
+        const region = document.getElementById(trigger.getAttribute('aria-controls'));
+        if (region && size(region)) el = region;
+      }
+      if (!el && trigger?.getAttribute('aria-expanded') === 'true') el = trigger;
+      const r = el ? size(el) : null;
+      if (!el || !r) return { open: false };
+      return {
+        open: true,
+        tag: el.tagName.toLowerCase(),
+        modal: el.tagName.toLowerCase() === 'dialog',
+        rect: { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) },
+        viewport: { width: innerWidth, height: innerHeight },
+        docScrollWidth: document.documentElement.scrollWidth,
+      };
+    }, sel);
     for (const [index, opener] of openers.entries()) {
+      // An opener that is already expanded shows its open state on the page as
+      // served. Capture that state before touching it: clicking would collapse
+      // it and the review would see the closed page instead of the open one.
+      if (opener.openOnLoad) {
+        const state = await measureOpenState(opener.sel);
+        let capture = null;
+        try {
+          capture = join(dir, `${slug}-${page.width}-${index + 1}.png`);
+          await browserPage.screenshot({ path: capture });
+          if (page.captures) page.captures.push({ route: page.route, width: page.width, opener: opener.label, state: state.open ? state.tag : 'none', asLoaded: true, path: capture });
+        } catch { capture = null; }
+        if (!state.open) {
+          nothingVisible.push(opener.label);
+        } else {
+          const { rect, viewport } = state;
+          if (rect.left < -1 || rect.right > viewport.width + 1) {
+            add(`open state of "${opener.label}" extends past the ${viewport.width}px viewport (${rect.left} to ${rect.right})`, { elements: [opener.sel], capture });
+          }
+          if (state.docScrollWidth > viewport.width + 1) {
+            add(`"${opener.label}" is expanded on load and the page is ${state.docScrollWidth}px wide at ${viewport.width}px`, { elements: [opener.sel], capture });
+          }
+          if (!capture) add(`could not capture the open state of "${opener.label}" for review`, { elements: [opener.sel] });
+        }
+        await browserPage.keyboard.press('Escape').catch(() => {});
+        await browserPage.waitForTimeout(120);
+        continue;
+      }
       await browserPage.keyboard.press('Escape').catch(() => {});
       await browserPage.evaluate(() => {
         window.__screenRulesSeen = new WeakSet();
@@ -613,6 +670,10 @@ async function interactionFindings(page, name, browserPage) {
           const shown = [...document.querySelectorAll('body *')].filter((n) => size(n) && !window.__screenRulesVisible?.has(n) && !trigger?.contains(n));
           if (shown.length) el = shown.sort((a, b) => size(b).width * size(b).height - size(a).width * size(a).height)[0];
         }
+        if (!el && trigger?.getAttribute('aria-controls')) {
+          const region = document.getElementById(trigger.getAttribute('aria-controls'));
+          if (region && size(region)) el = region;
+        }
         if (!el && trigger?.getAttribute('aria-expanded') === 'true') el = trigger;
         const r = el ? size(el) : null;
         const expanded = trigger?.getAttribute('aria-expanded') === 'true';
@@ -633,7 +694,7 @@ async function interactionFindings(page, name, browserPage) {
         if (page.captures) page.captures.push({ route: page.route, width: page.width, opener: opener.label, state: state.open ? state.tag : 'none', path: capture });
       } catch { capture = null; }
       if (!state.open) {
-        if (!state.expanded) nothingVisible.push(opener.label);
+        if (!state.expanded && !opener.openOnLoad) nothingVisible.push(opener.label);
       } else {
         const { rect, viewport } = state;
         if (rect.left < -1 || rect.right > viewport.width + 1) {
