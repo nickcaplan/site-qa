@@ -361,7 +361,46 @@ const SAME_SITE_LINK = `<!doctype html>
 </html>
 `;
 
-const pages = { '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+
+// Two clubs sharing a term and a name: the values repeat across records, which
+// is data, not a fact stated twice.
+const RECORD_LIST = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: record list</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }</style>
+</head>
+<body>
+<main>
+  <h1>Clubs</h1>
+  <ul>
+    <li class="club-card"><h3>Tag Rugby</h3><dl><div><dt>Dates</dt><dd>11th January to 15th March</dd></div></dl></li>
+    <li class="club-card"><h3>Tag Rugby</h3><dl><div><dt>Dates</dt><dd>11th January to 15th March</dd></div></dl></li>
+  </ul>
+</main>
+</body>
+</html>
+`;
+
+// One record that states the same term twice: that is a repeated fact.
+const RECORD_DUPLICATE = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: record duplicate</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }</style>
+</head>
+<body>
+<main>
+  <h1>Clubs</h1>
+  <ul>
+    <li class="club-card"><h3>Tag Rugby</h3><p>11th January to 15th March</p><dl><div><dt>Dates</dt><dd>11th January to 15th March</dd></div></dl></li>
+  </ul>
+</main>
+</body>
+</html>
+`;
+
+const pages = { '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -489,4 +528,16 @@ test('--same-site keeps a link to the canonical origin out of the external check
   assert.equal(external.findings.filter((f) => f.check === 'external-new-tab').length, 1, 'the link should be external without --same-site');
   const internal = await audit({ ...options('/same-site-link'), checks: ['external-new-tab'], sameSite: ['https://example.org'] });
   assert.deepEqual(internal.findings.filter((f) => f.check === 'external-new-tab').map((f) => f.message), [], 'a declared same site should not be external');
+});
+
+test('a value shared by two list records is data, not a repeated fact', async () => {
+  const { findings } = await audit(options('/record-list'));
+  const dup = findings.filter((f) => f.check === 'duplicate-fact');
+  assert.deepEqual(dup.map((f) => f.message), [], 'two records sharing a term must not be a finding');
+});
+
+test('a fact stated twice inside one record is still a finding', async () => {
+  const { findings } = await audit(options('/record-duplicate'));
+  const dup = findings.filter((f) => f.check === 'duplicate-fact');
+  assert.ok(dup.length > 0, 'a term stated twice in one record must still be flagged');
 });
