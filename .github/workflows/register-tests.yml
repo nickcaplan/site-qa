@@ -1,0 +1,31 @@
+# The register's own tests. The shared checks in qa/screen-rules.mjs drive a
+# real browser against two fixture pages, so this job installs Playwright's
+# chromium and runs the tests with node's test runner. No site is contacted and
+# nothing is written anywhere.
+name: Register tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  register-tests:
+    name: Register tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check the register syntax
+        run: node --check qa/screen-rules.mjs
+      - name: Register tests
+        run: node --test qa/
