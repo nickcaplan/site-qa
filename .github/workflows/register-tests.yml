@@ -28,4 +28,4 @@ jobs:
       - name: Check the register syntax
         run: node --check qa/screen-rules.mjs
       - name: Register tests
-        run: node --test qa/
+        run: node --test qa/screen-rules.test.mjs
