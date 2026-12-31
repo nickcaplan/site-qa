@@ -604,6 +604,23 @@ async function interactionFindings(page, name, browserPage) {
         docScrollWidth: document.documentElement.scrollWidth,
       };
     }, sel);
+    const stillOpenAfterEscape = async () => {
+      await browserPage.keyboard.press('Escape').catch(() => {});
+      await browserPage.waitForTimeout(120);
+      return browserPage.evaluate(() => {
+        const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+        const names = ['dialog[open]', '[role="menu"]', '[role="dialog"]', '[role="listbox"]', '[data-item-actions-panel]', '[popover]:popover-open'];
+        const open = [];
+        for (const sel of names) {
+          for (const el of document.querySelectorAll(sel)) if (visible(el)) open.push(`${el.tagName.toLowerCase()}${el.getAttribute('role') ? `[role=${el.getAttribute('role')}]` : ''}`);
+        }
+        return [...new Set(open)];
+      });
+    };
+    const forceClose = () => browserPage.evaluate(() => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close?.());
+      for (const el of document.querySelectorAll('[role="menu"],[role="dialog"],[role="listbox"],[data-item-actions-panel]')) el.setAttribute('hidden', '');
+    }).catch(() => {});
     for (const [index, opener] of openers.entries()) {
       // An opener that is already expanded shows its open state on the page as
       // served. Capture that state before touching it: clicking would collapse
@@ -626,10 +643,18 @@ async function interactionFindings(page, name, browserPage) {
           if (state.docScrollWidth > viewport.width + 1) {
             add(`"${opener.label}" is expanded on load and the page is ${state.docScrollWidth}px wide at ${viewport.width}px`, { elements: [opener.sel], capture });
           }
+          if (state.modal && (rect.top < -1 || rect.bottom > viewport.height + 1)) {
+            add(`the dialog for "${opener.label}" is clipped by the viewport (${rect.top} to ${rect.bottom} of ${viewport.height}px)`, { elements: [opener.sel], capture });
+          }
           if (!capture) add(`could not capture the open state of "${opener.label}" for review`, { elements: [opener.sel] });
         }
-        await browserPage.keyboard.press('Escape').catch(() => {});
-        await browserPage.waitForTimeout(120);
+        // The dismissal check applies to an as-loaded state too: Escape must close
+        // what is open, whatever opened it.
+        const stillOpenAsLoaded = await stillOpenAfterEscape();
+        if (stillOpenAsLoaded.length) {
+          add(`open state of "${opener.label}" did not close with Escape (still open: ${stillOpenAsLoaded.join(', ')})`, { severity: 'advisory', elements: [opener.sel] });
+          await forceClose();
+        }
         continue;
       }
       await browserPage.keyboard.press('Escape').catch(() => {});
@@ -708,25 +733,12 @@ async function interactionFindings(page, name, browserPage) {
         }
         if (!capture) add(`could not capture the open state of "${opener.label}" for review`, { elements: [opener.sel] });
       }
-      await browserPage.keyboard.press('Escape').catch(() => {});
-      await browserPage.waitForTimeout(120);
       // Escape must dismiss whatever opened, not only a dialog: a menu or
       // listbox left open covers the page and the next opener is measured through it.
-      const stillOpen = await browserPage.evaluate(() => {
-        const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-        const names = ['dialog[open]', '[role="menu"]', '[role="dialog"]', '[role="listbox"]', '[data-item-actions-panel]', '[popover]:popover-open'];
-        const open = [];
-        for (const sel of names) {
-          for (const el of document.querySelectorAll(sel)) if (visible(el)) open.push(`${el.tagName.toLowerCase()}${el.getAttribute('role') ? `[role=${el.getAttribute('role')}]` : ''}`);
-        }
-        return [...new Set(open)];
-      });
+      const stillOpen = await stillOpenAfterEscape();
       if (stillOpen.length) {
         add(`open state of "${opener.label}" did not close with Escape (still open: ${stillOpen.join(', ')})`, { severity: 'advisory', elements: [opener.sel] });
-        await browserPage.evaluate(() => {
-          document.querySelectorAll('dialog[open]').forEach((d) => d.close?.());
-          for (const el of document.querySelectorAll('[role="menu"],[role="dialog"],[role="listbox"],[data-item-actions-panel]')) el.setAttribute('hidden', '');
-        }).catch(() => {});
+        await forceClose();
       }
     }
     await browserPage.evaluate(() => document.querySelectorAll('[data-screen-rules-open]').forEach((el) => el.removeAttribute('data-screen-rules-open'))).catch(() => {});
