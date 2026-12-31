@@ -548,6 +548,9 @@ async function interactionFindings(page, name, browserPage) {
         out.push({
           sel: `[data-screen-rules-open="${id}"]`,
           label: (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+          // A disclosure that is already open on load shows its open state on the
+          // page as served, so clicking it has nothing new to reveal.
+          openOnLoad: el.getAttribute('aria-expanded') === 'true' || (el.tagName === 'SUMMARY' && !!el.closest('details')?.open),
         });
         if (out.length >= 6) break;
       }
@@ -613,7 +616,7 @@ async function interactionFindings(page, name, browserPage) {
         if (page.captures) page.captures.push({ route: page.route, width: page.width, opener: opener.label, state: state.open ? state.tag : 'none', path: capture });
       } catch { capture = null; }
       if (!state.open) {
-        if (!state.expanded) nothingVisible.push(opener.label);
+        if (!state.expanded && !opener.openOnLoad) nothingVisible.push(opener.label);
       } else {
         const { rect, viewport } = state;
         if (rect.left < -1 || rect.right > viewport.width + 1) {
