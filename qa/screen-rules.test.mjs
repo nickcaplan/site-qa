@@ -428,7 +428,45 @@ const EXPANDED_ON_LOAD = `<!doctype html>
 </html>
 `;
 
-const pages = { '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+
+// An open dialog that Escape does not close, present on load rather than opened
+// by a click.
+const AS_LOADED_STUCK_DIALOG = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: as-loaded stuck dialog</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+dialog { width: 300px; height: 200px; padding: 1rem; }</style>
+</head>
+<body>
+<main>
+  <h1>Clubs</h1>
+  <button type="button" aria-expanded="true" aria-controls="panel">Monday 2 clubs</button>
+  <dialog open id="panel"><p>Monday clubs</p></dialog>
+</main>
+</body>
+</html>
+`;
+
+// An open dialog on load that runs past the bottom of the viewport.
+const AS_LOADED_CLIPPED_DIALOG = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: as-loaded clipped dialog</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+dialog { position: fixed; top: 0; left: 0; width: 320px; height: 200vh; padding: 1rem; margin: 0; }</style>
+</head>
+<body>
+<main>
+  <h1>Clubs</h1>
+  <button type="button" aria-expanded="true" aria-controls="panel">Monday 2 clubs</button>
+  <dialog open id="panel"><p>Monday clubs</p></dialog>
+</main>
+</body>
+</html>
+`;
+
+const pages = { '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -577,4 +615,16 @@ test('an opener already expanded on load is captured open, not collapsed and ski
   const shot = captures.find((c) => /Monday 2 clubs/.test(c.opener || ''));
   assert.ok(shot, 'the already-expanded opener must be captured for review');
   assert.notEqual(shot.state, 'none', 'the capture must show the open state, not the collapsed page');
+});
+
+test('an as-loaded open state is still checked for Escape dismissal', async () => {
+  const { findings } = await audit(options('/as-loaded-stuck-dialog'));
+  const stuck = findings.filter((f) => /did not close with Escape/.test(f.message));
+  assert.ok(stuck.length > 0, 'an as-loaded dialog that Escape does not close must be reported');
+});
+
+test('an as-loaded dialog is checked for vertical clipping', async () => {
+  const { findings } = await audit(options('/as-loaded-clipped-dialog'));
+  const clipped = findings.filter((f) => /clipped by the viewport/.test(f.message));
+  assert.ok(clipped.length > 0, 'an as-loaded dialog running past the viewport must be reported');
 });
