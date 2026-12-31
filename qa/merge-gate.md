@@ -11,7 +11,8 @@ This file is the standard. It holds the rule, the verdict format, the workflow t
 - A later HOLD blocks again, even after a PASS on the same commit.
 - Only the newest verdict for each role counts, so post a fresh comment rather than editing an old one.
 - Only comments from the repository owner count. On a public repository that stops anyone else from writing a verdict.
-- The gate stops a step being forgotten or skipped. It cannot prove who wrote a verdict: verdicts post through the owner's account, and a commit date can be backdated.
+- The person or agent that wrote a commit on the pull request never posts its verdicts. Both verdicts come from reviewers that did not write the change.
+- The gate stops a step being forgotten or skipped. It cannot prove who wrote a verdict: verdicts post through the owner's account, and a commit date can be backdated. So whoever merges confirms with the review and QA agents that they posted the verdicts for this exact head.
 
 ## The verdict format
 
