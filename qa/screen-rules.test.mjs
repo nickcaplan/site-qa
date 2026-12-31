@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { existsSync } from 'node:fs';
 import { audit, CHECKS } from './screen-rules.mjs';
 
 // Two pages served by the test: one with every fault the checks exist for, and
@@ -39,6 +40,7 @@ const FAULTS = `<!doctype html>
   <div class="row">
     <button type="button" id="close">Close</button>
     <button type="button" id="filters-label">Filters</button>
+    <button type="button" id="wide" aria-haspopup="menu">Actions</button>
   </div>
 
   <p>Last checked 12:00</p>
@@ -72,6 +74,14 @@ const FAULTS = `<!doctype html>
     menu.textContent = 'All events, Grotto, Christmas Fayre';
     menu.style.cssText = 'border:1px solid #999;padding:.5rem;margin:.5rem 0';
     document.querySelector('main').insertBefore(menu, document.querySelector('.filters'));
+    event.currentTarget.setAttribute('aria-expanded', 'true');
+  });
+  document.getElementById('wide').addEventListener('click', (event) => {
+    const panel = document.createElement('div');
+    panel.setAttribute('role', 'menu');
+    panel.textContent = 'Wide actions';
+    panel.style.cssText = 'width:1200px;height:40px;background:#fff;border:1px solid #999';
+    document.body.appendChild(panel);
     event.currentTarget.setAttribute('aria-expanded', 'true');
   });
 </script>
@@ -240,6 +250,17 @@ test('the faulty page trips every check', async () => {
 test('the clean page has no findings', async () => {
   const { findings } = await audit(options('/clean'));
   assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+});
+
+test('every open state is captured for review at each width', async () => {
+  const shots = '/tmp/screen-rules-test-shots';
+  const { findings, captures } = await audit({ ...options('/clean'), shots });
+  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+  assert.ok(captures.length >= 1, 'no open-state capture was made');
+  for (const capture of captures) {
+    assert.ok(existsSync(capture.path), `capture missing: ${capture.path}`);
+    assert.match(capture.path, /-\d+\.png$/);
+  }
 });
 
 test('the phone minimum is 25% of the card, inclusive', async () => {
