@@ -570,8 +570,11 @@ test('a fact stated twice inside one record is still a finding', async () => {
   assert.ok(dup.length > 0, 'a term stated twice in one record must still be flagged');
 });
 
-test('an opener already expanded on load is not a missing capture', async () => {
-  const { findings } = await audit(options('/expanded-on-load'));
+test('an opener already expanded on load is captured open, not collapsed and skipped', async () => {
+  const { findings, captures } = await audit(options('/expanded-on-load'));
   const nothing = findings.filter((f) => /produced nothing visible/.test(f.message));
   assert.deepEqual(nothing.map((f) => f.message), [], 'an opener that starts expanded must not be reported as producing nothing');
+  const shot = captures.find((c) => /Monday 2 clubs/.test(c.opener || ''));
+  assert.ok(shot, 'the already-expanded opener must be captured for review');
+  assert.notEqual(shot.state, 'none', 'the capture must show the open state, not the collapsed page');
 });
