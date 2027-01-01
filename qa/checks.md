@@ -49,6 +49,16 @@ Nick's rule, 27 December 2026: where a button carries an icon, the icon follows 
 - **Pass:** the group centre is within about 2px of the button centre, the gap to the icon is small and consistent with the button's own spacing, the icon is fully on the same line as the label, and no icon sits left of a label.
 - Compare the rendered button against its before image before passing it, and say what you compared. Each site's repository carries a regression test that fails if a left-side icon returns or the icon breaks away from its label.
 
+## Overlays and dialogs
+Every menu, popover and dialog is opened and judged on screen before a verdict, not only the page it sits on. At 320 and 390, with the overlay open:
+- it overlays the page: the content below it does not move (rule 5), and it does not cover the control that opened it or the item it acts on;
+- it is sized to what it holds: a box around a short comment field and one action is a small centred box, with no band of empty space larger than its content;
+- it closes by its X, by Escape and by tapping outside, and focus returns to where it came from.
+**Pass:** open-state screenshots at both widths, plus the measured box and the gap between it and the content behind it. A page-load check is not an open-state check.
+
+## Reveal-all controls
+Where a screen offers Reveal all, Show all answers or Expand all, click it at 320 and 390 and judge what is left on screen. The first newly revealed item must be visible without scrolling, and the page must not jump. `reveal-all-in-view` measures the scroll change and the distance below the fold.
+
 ## Interaction
 Use keyboard only through the main journeys; focus is visible when a control is reached by keyboard and absent after a pointer click on public sites, and returns sensibly after menus and dialogs close. The private Dashboard has no keyboard focus at all (Nick, 21 and 23 December 2026); do not apply that to public sites. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
 
@@ -67,7 +77,7 @@ Compare like for like (phone, then desktop; cold, then warm). Flag a measured sl
 
 ## Screen rules
 
-Every screen is checked against the [design rules register](design-rules.md): one fact once, one "Last updated" as the final element, nothing rendered with nothing to show, ordinal dates, no control alone on a row, one dominant element, one style per control type, phone density, desktop as its own layout, and keyboard-only focus rings. Fourteen rules have an automated check (eleven blocking, three advisory); rules 6 to 9 are review-only with a rubric.
+Every screen is checked against the [design rules register](design-rules.md): one fact once, one "Last updated" as the final element, nothing rendered with nothing to show, ordinal dates, no control alone on a row, one dominant element, one style per control type, phone density, desktop as its own layout, and keyboard-only focus rings. Sixteen checks cover the register automatically (twelve blocking, four advisory); rules 6 to 9, 18 and 23 to 24 are review-only with a rubric.
 
 Run the shared checks against the built site on every pre-merge gate, on the changed routes:
 
