@@ -611,7 +611,54 @@ const CONTROLS_MENU_SHIFT = `<!doctype html>
 </html>
 `;
 
-const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+const REVEAL_PAIR = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: two reveal controls</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two rounds</h1>
+
+  <section>
+    <h2>Round one</h2>
+    <p>Question one: which city is the capital of France?</p>
+    <button type="button" id="first">Reveal all five</button>
+    <div id="first-answers"></div>
+  </section>
+
+  <section>
+    <h2>Round two</h2>
+    <p>Question two: which city is the capital of Portugal?</p>
+    <button type="button" id="second">Reveal all five</button>
+    <div style="height:900px"></div>
+  </section>
+
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('first').addEventListener('click', () => {
+    document.getElementById('first-answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p><p>Answer three: Rome.</p><p>Answer four: Cairo.</p><p>Answer five: Oslo.</p>';
+  });
+  document.getElementById('second').addEventListener('click', () => {
+    const answers = document.createElement('div');
+    answers.innerHTML = '<p>Answer one: Lisbon.</p><p>Answer two: Porto.</p><p>Answer three: Braga.</p>';
+    document.querySelector('main').appendChild(answers);
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -650,7 +697,15 @@ test('revealing everything below the fold is a finding, with the distance', asyn
   const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
   assert.equal(hit.length, 1, `expected one reveal-all finding, got ${hit.length}`);
   assert.match(hit[0].message, /below the fold|scrolled the page/);
-  assert.equal(hit[0].rule, 22);
+  assert.equal(hit[0].rule, 23);
+});
+
+test('every reveal control on a route is checked, not just the first', async () => {
+  const { findings } = await audit(options('/reveal-pair'));
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the second control to be the finding, got ${hit.length}`);
+  assert.match(hit[0].message, /below the fold/);
+  assert.match(String(hit[0].elements?.[0] || ''), /second|section/i);
 });
 
 test('the clean page has no findings', async () => {

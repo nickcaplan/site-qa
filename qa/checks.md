@@ -77,7 +77,7 @@ Compare like for like (phone, then desktop; cold, then warm). Flag a measured sl
 
 ## Screen rules
 
-Sixteen checks cover the register automatically (twelve blocking, four advisory); rules 6 to 9, 18 and 23 to 24 are review-only with a rubric.
+Seventeen checks cover sixteen rules automatically (thirteen blocking, four advisory); rules 6 to 9, 18, 24 and 25 are review-only with a rubric.
 
 Run the shared checks against the built site on every pre-merge gate, on the changed routes:
 

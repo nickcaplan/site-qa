@@ -57,7 +57,7 @@ export const CHECKS = {
   'filter-label': { severity: 'error', rule: 16, summary: 'A filter control is labelled "Filter"' },
   'demo-wording': { severity: 'error', rule: 17, summary: 'UI copy says "test" or "demo"' },
   'phone-inset': { severity: 'error', rule: 20, summary: 'A phone view on a card is cropped, stretched, in the wrong theme or too small' },
-  'reveal-all-in-view': { severity: 'error', rule: 22, summary: 'Revealing everything leaves the new content below the fold or scrolls the page' },
+  'reveal-all-in-view': { severity: 'error', rule: 23, summary: 'Revealing everything leaves the new content below the fold or scrolls the page' },
   'interactive-state': { severity: 'error', rule: 22, summary: 'An opened menu, dialog or expanded row overflows the viewport, cannot be dismissed, or was not captured for review' },
 };
 const DEFAULT_CHECKS = Object.keys(CHECKS);
@@ -566,12 +566,15 @@ async function interactionFindings(page, name, browserPage) {
     // screen, without moving the reader or making them scroll.
     const triggers = page.data.controls
       .filter((c) => c.tag === 'button' && !c.href && /reveal\s+(?:all|everything)|show\s+(?:all|every)|all\s+answers/i.test(c.label))
-      .slice(0, 1);
+      // Every reveal control on the route, not just the first: a page can have
+      // one per section, and the quiz had ten.
+      .slice(0, 12);
     for (const trigger of triggers) {
       // Bring the control into view first, so the scroll this measures is the
       // page's own reaction to the reveal, not the harness reaching the control.
       await browserPage.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), trigger.path).catch(() => {});
-      await browserPage.waitForTimeout(100);
+      // Let any smooth scroll settle, so the measurement starts from rest.
+      await browserPage.waitForTimeout(400);
       const before = await browserPage.evaluate((sel) => {
         const el = document.querySelector(sel);
         if (!el) return null;
@@ -582,12 +585,19 @@ async function interactionFindings(page, name, browserPage) {
           node.setAttribute('data-sr-known', '');
           if (node.getBoundingClientRect().height > 8) node.setAttribute('data-sr-was', '');
         });
-        return { scrollY: Math.round(scrollY) };
+        return { scrollY: Math.round(scrollY), top: Math.round(el.getBoundingClientRect().top) };
       }, trigger.path);
       if (!before) continue;
       const clean = () => browserPage.evaluate(() => document.querySelectorAll('[data-sr-known]').forEach((el) => { el.removeAttribute('data-sr-known'); el.removeAttribute('data-sr-was'); })).catch(() => {});
       try {
-        await browserPage.click(trigger.path, { timeout: 2000 });
+        // A JS click, so the harness never scrolls the page itself: the only
+        // scroll this measures is the page's own reaction to the reveal.
+        await browserPage.evaluate((sel) => {
+          window.__srTrigger = sel;
+          const el = document.querySelector(sel);
+          if (!el) throw new Error('missing trigger');
+          el.click();
+        }, trigger.path);
       } catch {
         await clean();
         continue;
@@ -601,12 +611,18 @@ async function interactionFindings(page, name, browserPage) {
           .filter((node) => !node.hasAttribute('data-sr-was') && node.getBoundingClientRect().height > 8)
           .map((node) => node.getBoundingClientRect())
           .sort((a, b) => a.top - b.top);
-        return { scrollY: Math.round(scrollY), revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
+        const triggerEl = document.querySelector(window.__srTrigger || '');
+        return { scrollY: Math.round(scrollY), controlTop: triggerEl ? Math.round(triggerEl.getBoundingClientRect().top) : null, revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
       });
       await clean();
-      if (after.scrollY !== before.scrollY) {
+      // A scroll that leaves the control where the reader sees it is the browser
+      // anchoring the page while content above is replaced, not the reader
+      // being moved. Only a scroll that also moves the control counts.
+      const moved = after.scrollY !== before.scrollY;
+      const anchored = moved && Math.abs(after.controlTop - before.top) <= 2;
+      if (moved && !anchored) {
         add(`revealing everything scrolled the page ${after.scrollY - before.scrollY}px`, { elements: [trigger.path] });
-      } else if (after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
+      } else if (!moved && after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
         add(`revealing everything put the first new item ${after.firstTop - after.viewport}px below the fold`, { elements: [trigger.path] });
       }
     }
