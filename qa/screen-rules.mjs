@@ -589,6 +589,11 @@ async function interactionFindings(page, name, browserPage) {
     };
 
     for (const trigger of triggers) {
+      // Re-read the control's state at click time: a page whose "reveal all" has
+      // already expanded its sections would otherwise have each per-section
+      // control collapse on the click and look like a reveal that shows nothing.
+      const expandedNow = await browserPage.evaluate((sel) => document.querySelector(sel)?.getAttribute('aria-expanded'), trigger.path).catch(() => null);
+      if (expandedNow === 'true') continue;
       await browserPage.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), trigger.path).catch(() => {});
       await settle();
       const before = await browserPage.evaluate((sel) => {
