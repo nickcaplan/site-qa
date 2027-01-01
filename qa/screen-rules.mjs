@@ -564,32 +564,48 @@ async function interactionFindings(page, name, browserPage) {
     // 31 Dec 2026 (Nick): "Reveal all 5 shouldn't involve scrolling down". A
     // control that reveals everything at once has to leave what it revealed on
     // screen, without moving the reader or making them scroll.
-    const triggers = page.data.controls
-      .filter((c) => c.tag === 'button' && !c.href && /reveal\s+(?:all|everything)|show\s+(?:all|every)|all\s+answers/i.test(c.label))
-      // Every reveal control on the route, not just the first: a page can have
-      // one per section, and the quiz had ten.
-      .slice(0, 12);
+    const triggers = page.data.controls.filter((c) => c.tag === 'button' && !c.href
+      && /(reveal|show|expand|open)\s+(all|everything|every|the\s+rest)|all\s+(answers|responses)/i.test(c.label));
+
+    // Condition waits, not fixed sleeps: settle until the scroll position and the
+    // number of visible blocks have both stopped changing.
+    const settle = async () => {
+      const started = Date.now();
+      let last = null;
+      while (Date.now() - started < 3000) {
+        const now = await browserPage.evaluate(() => {
+          const root = document.querySelector('main') || document.body;
+          return `${Math.round(scrollY)}:${[...root.querySelectorAll('p,li,dd,blockquote,td')].filter((n) => n.getBoundingClientRect().height > 8).length}`;
+        }).catch(() => null);
+        if (now === last) return;
+        last = now;
+        await browserPage.waitForTimeout(60);
+      }
+    };
+
     for (const trigger of triggers) {
-      // Bring the control into view first, so the scroll this measures is the
-      // page's own reaction to the reveal, not the harness reaching the control.
       await browserPage.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), trigger.path).catch(() => {});
-      // Let any smooth scroll settle, so the measurement starts from rest.
-      await browserPage.waitForTimeout(400);
+      await settle();
       const before = await browserPage.evaluate((sel) => {
         const el = document.querySelector(sel);
         if (!el) return null;
         const root = document.querySelector('main') || document.body;
-        // Answers are often already in the page and only unhidden, so mark every
-        // candidate and record which ones the reader could already see.
+        const shown = (node) => {
+          const r = node.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return false;
+          const style = getComputedStyle(node);
+          if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+          if (node.closest('[hidden],[aria-hidden="true"]')) return false;
+          return true;
+        };
         [...root.querySelectorAll('p,li,dd,blockquote,td')].forEach((node) => {
           node.setAttribute('data-sr-known', '');
-          if (node.getBoundingClientRect().height > 8) node.setAttribute('data-sr-was', '');
+          if (shown(node)) node.setAttribute('data-sr-was', '');
         });
-        return { scrollY: Math.round(scrollY), top: Math.round(el.getBoundingClientRect().top) };
+        return { scrollY: Math.round(scrollY) };
       }, trigger.path);
       if (!before) continue;
       const clean = () => browserPage.evaluate(() => document.querySelectorAll('[data-sr-known]').forEach((el) => { el.removeAttribute('data-sr-known'); el.removeAttribute('data-sr-was'); })).catch(() => {});
-      await browserPage.evaluate((sel) => { window.__srTrigger = sel; }, trigger.path).catch(() => {});
       try {
         // A real click, so a control that something covers or that cannot be
         // clicked is reported rather than measured as a pass.
@@ -599,30 +615,31 @@ async function interactionFindings(page, name, browserPage) {
         add(`could not click the reveal control "${trigger.label.slice(0, 40)}", so its reveal was never measured`, { elements: [trigger.path] });
         continue;
       }
-      await browserPage.waitForTimeout(250);
+      await settle();
       const after = await browserPage.evaluate(() => {
         const root = document.querySelector('main') || document.body;
+        const shown = (node) => {
+          const r = node.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return false;
+          const style = getComputedStyle(node);
+          if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+          if (node.closest('[hidden],[aria-hidden="true"]')) return false;
+          return true;
+        };
         // Newly added nodes have no marker at all; unhidden ones have the marker
-        // but no record of having been visible. Both count as revealed.
+        // but no record of having been visible. Both count as revealed, and an
+        // answer that is still hidden or transparent does not.
         const fresh = [...root.querySelectorAll('p,li,dd,blockquote,td')]
-          .filter((node) => !node.hasAttribute('data-sr-was') && node.getBoundingClientRect().height > 8)
+          .filter((node) => !node.hasAttribute('data-sr-was') && shown(node))
           .map((node) => node.getBoundingClientRect())
           .sort((a, b) => a.top - b.top);
-        const triggerEl = document.querySelector(window.__srTrigger || '');
-        return { scrollY: Math.round(scrollY), controlTop: triggerEl ? Math.round(triggerEl.getBoundingClientRect().top) : null, revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
+        return { scrollY: Math.round(scrollY), revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
       });
       await clean();
-      // A scroll that leaves the control where the reader sees it is the browser
-      // anchoring the page while content above is replaced, not the reader
-      // being moved. Only a scroll that also moves the control counts.
-      const moved = after.scrollY !== before.scrollY;
-      // The documented exception: the browser anchoring the page while content
-      // above is replaced changes scrollY but leaves the control exactly where
-      // the reader sees it. That is not the reader being moved.
-      const anchored = moved && after.controlTop !== null && Math.abs(after.controlTop - before.top) <= 2;
-      if (moved && !anchored) {
+      if (after.scrollY !== before.scrollY) {
         add(`revealing everything scrolled the page ${after.scrollY - before.scrollY}px`, { elements: [trigger.path] });
-      } else if (!moved && after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
+      }
+      if (after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
         add(`revealing everything put the first new item ${after.firstTop - after.viewport}px below the fold`, { elements: [trigger.path] });
       }
     }

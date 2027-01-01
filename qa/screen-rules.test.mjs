@@ -709,8 +709,8 @@ const REVEAL_ANCHORED = `<!doctype html>
 <main>
   <div class="bar"><button type="button" id="reveal">Reveal all five</button></div>
   <h1>Anchored reveal</h1>
-  <div style="height:2000px"></div>
   <section id="answers"></section>
+  <div style="height:2000px"></div>
   <p>Last updated 27th December, 12:00</p>
 </main>
 <script>
@@ -725,7 +725,103 @@ const REVEAL_ANCHORED = `<!doctype html>
 </html>
 `;
 
-const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/reveal-blocked': REVEAL_BLOCKED, '/reveal-anchored': REVEAL_ANCHORED, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+const REVEAL_ANCHORED_BELOW = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: an excused scroll that still hides the answers</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+  h1 { padding: 0 1rem; }
+  .bar { position: sticky; top: 0; background: #fff; padding: .5rem 1rem; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><button type="button" id="reveal">Reveal all five</button></div>
+  <h1>Anchored reveal, hidden answers</h1>
+  <div style="height:2000px"></div>
+  <section id="answers"></section>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The control does not move, so the scroll is excused; the answers still land
+    // far below the fold, and that is a finding of its own.
+    window.scrollBy(0, 400);
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_HIDDEN = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: answers that stay hidden</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hidden answers</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The answers exist and have a box, but the reader cannot see them.
+    document.getElementById('answers').innerHTML = '<p style="visibility:hidden">Answer one: Paris.</p><p style="opacity:0">Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_EXPAND = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: expand everything</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Expand everything</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Expand everything</button>
+  <div style="height:900px"></div>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    const answers = document.createElement('div');
+    answers.innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+    document.querySelector('main').appendChild(answers);
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/reveal-blocked': REVEAL_BLOCKED, '/reveal-anchored': REVEAL_ANCHORED, '/reveal-anchored-below': REVEAL_ANCHORED_BELOW, '/reveal-hidden': REVEAL_HIDDEN, '/reveal-expand': REVEAL_EXPAND, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -782,9 +878,31 @@ test('a reveal control that cannot be clicked is a finding, not a silent skip', 
   assert.match(hit[0].message, /could not click the reveal control/);
 });
 
-test('a scroll that leaves the control where the reader sees it is not a finding', async () => {
+test('a reveal that scrolls the page is a finding even when the control stays put', async () => {
   const { findings } = await audit({ ...options('/reveal-anchored'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the scroll finding, got ${hit.length}`);
+  assert.match(hit[0].message, /scrolled the page \d+px/);
+});
+
+test('a reveal is judged on the scroll and on where its content landed', async () => {
+  const { findings } = await audit({ ...options('/reveal-anchored-below'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 2, `expected both findings, got ${hit.length}`);
+  assert.match(hit.map((f) => f.message).join(' | '), /scrolled the page \d+px/);
+  assert.match(hit.map((f) => f.message).join(' | '), /below the fold/);
+});
+
+test('an answer that is still hidden or transparent is not counted as revealed', async () => {
+  const { findings } = await audit({ ...options('/reveal-hidden'), checks: ['reveal-all-in-view'] });
   assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+});
+
+test('expand everything and open all are reveal controls too', async () => {
+  const { findings } = await audit({ ...options('/reveal-expand'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the expand-all control to be measured, got ${hit.length}`);
+  assert.match(hit[0].message, /below the fold/);
 });
 
 test('the clean page has no findings', async () => {

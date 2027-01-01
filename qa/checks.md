@@ -57,7 +57,7 @@ Every menu, popover and dialog is opened and judged on screen before a verdict, 
 **Pass:** open-state screenshots at both widths, plus the measured box and the gap between it and the content behind it. A page-load check is not an open-state check.
 
 ## Reveal-all controls
-Where a screen offers Reveal all, Show all answers or Expand all, click it at 320 and 390 and judge what is left on screen. The first newly revealed item must be visible without scrolling, and the page must not jump. `reveal-all-in-view` measures the scroll change and the distance below the fold.
+Where a screen offers Reveal all, Show all answers, Expand everything or Open all, click every one of them at 320 and 390 and judge what is left on screen. The first newly revealed item must be visible without scrolling, and the page must not jump. An answer that is still hidden or transparent has not been revealed. `reveal-all-in-view` clicks each control, waits for the page to settle, and reports a scroll, a distance below the fold, or a control it could not click.
 
 ## Interaction
 Use keyboard only through the main journeys; focus is visible when a control is reached by keyboard and absent after a pointer click on public sites, and returns sensibly after menus and dialogs close. The private Dashboard has no keyboard focus at all (Nick, 21 and 23 December 2026); do not apply that to public sites. Try repeated clicks, back and forward mid-flow, deep links and stale saved state. Respect reduced-motion.
