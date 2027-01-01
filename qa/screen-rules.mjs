@@ -589,6 +589,9 @@ async function interactionFindings(page, name, browserPage) {
     };
 
     for (const trigger of triggers) {
+      // A fresh load per control: a reveal that expands the page must not change
+      // what the next control's click is measured against.
+      await browserPage.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
       // Re-read the control's state at click time: a page whose "reveal all" has
       // already expanded its sections would otherwise have each per-section
       // control collapse on the click and look like a reveal that shows nothing.
@@ -603,7 +606,7 @@ async function interactionFindings(page, name, browserPage) {
         const shown = (node) => {
           const r = node.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) return false;
-          if (node.closest('[hidden],[aria-hidden="true"]')) return false;
+          if (node.closest('[hidden],[aria-hidden="true"],details:not([open])')) return false;
           let walk = node;
           while (walk && walk !== root) {
             const style = getComputedStyle(walk);
@@ -637,7 +640,7 @@ async function interactionFindings(page, name, browserPage) {
         const shown = (node) => {
           const r = node.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) return false;
-          if (node.closest('[hidden],[aria-hidden="true"]')) return false;
+          if (node.closest('[hidden],[aria-hidden="true"],details:not([open])')) return false;
           let walk = node;
           while (walk && walk !== root) {
             const style = getComputedStyle(walk);
