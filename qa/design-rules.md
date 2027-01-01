@@ -120,7 +120,7 @@ What the open state looks like is review. The captures are the evidence; a passi
 Pass: a control that reveals everything at once (Reveal all, Show all answers, Expand everything, Open all) leaves the first newly revealed item on screen without the reader scrolling, and the page does not jump: the scroll position is the same before and after the click. The control itself stays where it was.
 A reveal that adds its content below the fold, or that scrolls the page to reach it, is a finding. So is a reveal that only works after the reader has already scrolled to the end.
 Where the revealed content cannot fit on one screen, the first item must still be visible and the rest must follow it in place, not in a second screenful appended elsewhere.
-An answer that is still hidden, transparent or inside a closed container has not been revealed, and does not count as content in view.
+An answer that is still hidden, transparent or inside a closed container has not been revealed, and does not count as content in view. A control that reveals nothing visible at all is itself a finding: the reader pressed it and got nothing.
 The `reveal-all-in-view` check clicks every reveal control on the route, waits for the page to settle rather than for a fixed time, and reports a scroll, a distance below the fold, or a control it could not click. Content revealed inside a closed dialog is out of scope; that is rule 24.
 
 ### 24. Open overlays, sized to their content

@@ -893,9 +893,11 @@ test('a reveal is judged on the scroll and on where its content landed', async (
   assert.match(hit.map((f) => f.message).join(' | '), /below the fold/);
 });
 
-test('an answer that is still hidden or transparent is not counted as revealed', async () => {
+test('a reveal that leaves every answer hidden is a finding, not a pass', async () => {
   const { findings } = await audit({ ...options('/reveal-hidden'), checks: ['reveal-all-in-view'] });
-  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the nothing-visible finding, got ${hit.length}`);
+  assert.match(hit[0].message, /showed nothing visible/);
 });
 
 test('expand everything and open all are reveal controls too', async () => {

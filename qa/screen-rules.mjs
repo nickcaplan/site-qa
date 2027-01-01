@@ -575,7 +575,7 @@ async function interactionFindings(page, name, browserPage) {
       while (Date.now() - started < 3000) {
         const now = await browserPage.evaluate(() => {
           const root = document.querySelector('main') || document.body;
-          return `${Math.round(scrollY)}:${[...root.querySelectorAll('p,li,dd,blockquote,td')].filter((n) => n.getBoundingClientRect().height > 8).length}`;
+          return `${Math.round(scrollY)}:${[...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')].filter((n) => n.getBoundingClientRect().height > 8).length}`;
         }).catch(() => null);
         if (now === last) return;
         last = now;
@@ -598,7 +598,7 @@ async function interactionFindings(page, name, browserPage) {
           if (node.closest('[hidden],[aria-hidden="true"]')) return false;
           return true;
         };
-        [...root.querySelectorAll('p,li,dd,blockquote,td')].forEach((node) => {
+        [...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')].forEach((node) => {
           node.setAttribute('data-sr-known', '');
           if (shown(node)) node.setAttribute('data-sr-was', '');
         });
@@ -629,7 +629,7 @@ async function interactionFindings(page, name, browserPage) {
         // Newly added nodes have no marker at all; unhidden ones have the marker
         // but no record of having been visible. Both count as revealed, and an
         // answer that is still hidden or transparent does not.
-        const fresh = [...root.querySelectorAll('p,li,dd,blockquote,td')]
+        const fresh = [...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')]
           .filter((node) => !node.hasAttribute('data-sr-was') && shown(node))
           .map((node) => node.getBoundingClientRect())
           .sort((a, b) => a.top - b.top);
@@ -639,7 +639,10 @@ async function interactionFindings(page, name, browserPage) {
       if (after.scrollY !== before.scrollY) {
         add(`revealing everything scrolled the page ${after.scrollY - before.scrollY}px`, { elements: [trigger.path] });
       }
-      if (after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
+      if (after.revealed === 0) {
+        // A reveal that shows the reader nothing is broken, whatever it claims.
+        add(`revealing everything showed nothing visible, so the control revealed no content`, { elements: [trigger.path] });
+      } else if (after.firstTop !== null && after.firstTop > after.viewport - 1) {
         add(`revealing everything put the first new item ${after.firstTop - after.viewport}px below the fold`, { elements: [trigger.path] });
       }
     }
