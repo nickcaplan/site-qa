@@ -563,19 +563,24 @@ async function interactionFindings(page, name, browserPage) {
   if (name === 'reveal-all-in-view') {
     // 31 Dec 2026 (Nick): "Reveal all 5 shouldn't involve scrolling down". A
     // control that reveals everything at once has to leave what it revealed on
-    // screen, without moving the reader or making them scroll.
-    const triggers = page.data.controls.filter((c) => c.tag === 'button' && !c.href
+    // screen, without moving the reader or making them scroll, and a control
+    // that shows nothing at all is broken.
+    // A control that is already expanded would collapse on a click, so it is not
+    // a reveal to measure; a page that expands everything first must not make its
+    // own per-section reveals look broken.
+    const triggers = page.data.controls.filter((c) => c.tag === 'button' && !c.href && c.ariaExpanded !== 'true'
       && /(reveal|show|expand|open)\s+(all|everything|every|the\s+rest)|all\s+(answers|responses)/i.test(c.label));
 
     // Condition waits, not fixed sleeps: settle until the scroll position and the
-    // number of visible blocks have both stopped changing.
+    // visible-block count have both stopped changing.
     const settle = async () => {
       const started = Date.now();
       let last = null;
       while (Date.now() - started < 3000) {
         const now = await browserPage.evaluate(() => {
           const root = document.querySelector('main') || document.body;
-          return `${Math.round(scrollY)}:${[...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')].filter((n) => n.getBoundingClientRect().height > 8).length}`;
+          const running = document.getAnimations().filter((a) => a.playState === 'running').length;
+          return `${Math.round(scrollY)}:${running}:${[...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')].filter((n) => n.getBoundingClientRect().height > 8).length}`;
         }).catch(() => null);
         if (now === last) return;
         last = now;
@@ -593,16 +598,22 @@ async function interactionFindings(page, name, browserPage) {
         const shown = (node) => {
           const r = node.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) return false;
-          const style = getComputedStyle(node);
-          if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
           if (node.closest('[hidden],[aria-hidden="true"]')) return false;
+          let walk = node;
+          while (walk && walk !== root) {
+            const style = getComputedStyle(walk);
+            if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+            walk = walk.parentElement;
+          }
           return true;
         };
         [...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')].forEach((node) => {
           node.setAttribute('data-sr-known', '');
           if (shown(node)) node.setAttribute('data-sr-was', '');
         });
-        return { scrollY: Math.round(scrollY) };
+        const text = [...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,figcaption')]
+          .filter(shown).map((node) => node.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
+        return { scrollY: Math.round(scrollY), text };
       }, trigger.path);
       if (!before) continue;
       const clean = () => browserPage.evaluate(() => document.querySelectorAll('[data-sr-known]').forEach((el) => { el.removeAttribute('data-sr-known'); el.removeAttribute('data-sr-was'); })).catch(() => {});
@@ -616,33 +627,38 @@ async function interactionFindings(page, name, browserPage) {
         continue;
       }
       await settle();
-      const after = await browserPage.evaluate(() => {
+      const after = await browserPage.evaluate((beforeText) => {
         const root = document.querySelector('main') || document.body;
         const shown = (node) => {
           const r = node.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) return false;
-          const style = getComputedStyle(node);
-          if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
           if (node.closest('[hidden],[aria-hidden="true"]')) return false;
+          let walk = node;
+          while (walk && walk !== root) {
+            const style = getComputedStyle(walk);
+            if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+            walk = walk.parentElement;
+          }
           return true;
         };
-        // Newly added nodes have no marker at all; unhidden ones have the marker
-        // but no record of having been visible. Both count as revealed, and an
-        // answer that is still hidden or transparent does not.
+        // Newly added nodes have no marker; unhidden ones have the marker but no
+        // record of having been visible. An answer still hidden or transparent
+        // counts as neither.
         const fresh = [...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,img,figure,figcaption')]
           .filter((node) => !node.hasAttribute('data-sr-was') && shown(node))
           .map((node) => node.getBoundingClientRect())
           .sort((a, b) => a.top - b.top);
-        return { scrollY: Math.round(scrollY), revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
-      });
+        const text = [...root.querySelectorAll('p,li,dd,dt,blockquote,td,th,figcaption')]
+          .filter(shown).map((node) => node.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
+        return { scrollY: Math.round(scrollY), changed: text !== beforeText, revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
+      }, before.text);
       await clean();
       if (after.scrollY !== before.scrollY) {
         add(`revealing everything scrolled the page ${after.scrollY - before.scrollY}px`, { elements: [trigger.path] });
       }
-      if (after.revealed === 0) {
-        // A reveal that shows the reader nothing is broken, whatever it claims.
-        add(`revealing everything showed nothing visible, so the control revealed no content`, { elements: [trigger.path] });
-      } else if (after.firstTop !== null && after.firstTop > after.viewport - 1) {
+      if (!after.changed && after.revealed === 0) {
+        add('revealing everything showed nothing visible, so the control revealed no content', { elements: [trigger.path] });
+      } else if (after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
         add(`revealing everything put the first new item ${after.firstTop - after.viewport}px below the fold`, { elements: [trigger.path] });
       }
     }
