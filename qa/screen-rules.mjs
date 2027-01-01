@@ -621,17 +621,20 @@ async function interactionFindings(page, name, browserPage) {
           // a fixed list of tags: a reveal may show a div, a span, a definition
           // list or an image, and all of them count.
           const media = /^(IMG|PICTURE|VIDEO|SVG|CANVAS)$/;
+          // An element counts when it holds text of its own or is media. Text in a
+          // child belongs to that child, and a hidden child never suppresses the
+          // visible text around it.
           return [...root.querySelectorAll('*')].filter((node) => {
             if (media.test(node.tagName)) return true;
-            if (!(node.textContent || '').trim()) return false;
-            return [...node.children].every((kid) => !(kid.textContent || '').trim() && !media.test(kid.tagName));
+            return [...node.childNodes].some((child) => child.nodeType === 3 && (child.textContent || '').trim());
           });
         };
         contentNodes(root).forEach((node) => {
           node.setAttribute('data-sr-known', '');
           if (shown(node)) node.setAttribute('data-sr-was', '');
         });
-        const text = contentNodes(root).filter(shown).map((node) => node.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
+        const ownText = (node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent || '').join(' ');
+        const text = contentNodes(root).filter(shown).map(ownText).join(' ').replace(/\s+/g, ' ').trim();
         return { scrollY: Math.round(scrollY), text };
       }, trigger.path);
       if (!before) continue;
@@ -668,17 +671,20 @@ async function interactionFindings(page, name, browserPage) {
           // a fixed list of tags: a reveal may show a div, a span, a definition
           // list or an image, and all of them count.
           const media = /^(IMG|PICTURE|VIDEO|SVG|CANVAS)$/;
+          // An element counts when it holds text of its own or is media. Text in a
+          // child belongs to that child, and a hidden child never suppresses the
+          // visible text around it.
           return [...root.querySelectorAll('*')].filter((node) => {
             if (media.test(node.tagName)) return true;
-            if (!(node.textContent || '').trim()) return false;
-            return [...node.children].every((kid) => !(kid.textContent || '').trim() && !media.test(kid.tagName));
+            return [...node.childNodes].some((child) => child.nodeType === 3 && (child.textContent || '').trim());
           });
         };
         const fresh = contentNodes(root)
           .filter((node) => !node.hasAttribute('data-sr-was') && shown(node))
           .map((node) => node.getBoundingClientRect())
           .sort((a, b) => a.top - b.top);
-        const text = contentNodes(root).filter(shown).map((node) => node.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
+        const ownText = (node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent || '').join(' ');
+        const text = contentNodes(root).filter(shown).map(ownText).join(' ').replace(/\s+/g, ' ').trim();
         return { scrollY: Math.round(scrollY), changed: text !== beforeText, revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
       }, before.text);
       await clean();

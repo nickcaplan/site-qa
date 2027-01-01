@@ -964,7 +964,39 @@ const REVEAL_DIV_SPAN_BELOW = `<!doctype html>
 </html>
 `;
 
-const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/reveal-blocked': REVEAL_BLOCKED, '/reveal-anchored': REVEAL_ANCHORED, '/reveal-anchored-below': REVEAL_ANCHORED_BELOW, '/reveal-hidden': REVEAL_HIDDEN, '/reveal-expand': REVEAL_EXPAND, '/reveal-expanded': REVEAL_EXPANDED, '/reveal-details': REVEAL_DETAILS, '/reveal-div-span': REVEAL_DIV_SPAN, '/reveal-div-span-below': REVEAL_DIV_SPAN_BELOW, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+const REVEAL_MIXED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: visible answer text with a hidden child</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mixed answers</h1>
+  <div>Question one: which city is the capital of France?</div>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <div>Last updated 27th December, 12:00</div>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The answer is visible text in the div itself; the span beside it is hidden
+    // and must not suppress the text the reader can see.
+    document.getElementById('answers').innerHTML = '<div>Answer one: Paris.<span hidden>hint</span></div>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/reveal-blocked': REVEAL_BLOCKED, '/reveal-anchored': REVEAL_ANCHORED, '/reveal-anchored-below': REVEAL_ANCHORED_BELOW, '/reveal-hidden': REVEAL_HIDDEN, '/reveal-expand': REVEAL_EXPAND, '/reveal-expanded': REVEAL_EXPANDED, '/reveal-details': REVEAL_DETAILS, '/reveal-div-span': REVEAL_DIV_SPAN, '/reveal-div-span-below': REVEAL_DIV_SPAN_BELOW, '/reveal-mixed': REVEAL_MIXED, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -1072,6 +1104,11 @@ test('div and span answers are located for the below-fold judgement too', async 
   const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
   assert.equal(hit.length, 1, `expected the below-fold finding, got ${hit.length}`);
   assert.match(hit[0].message, /below the fold/);
+});
+
+test('visible answer text is not suppressed by a hidden child beside it', async () => {
+  const { findings } = await audit({ ...options('/reveal-mixed'), checks: ['reveal-all-in-view'] });
+  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
 });
 
 test('the clean page has no findings', async () => {
