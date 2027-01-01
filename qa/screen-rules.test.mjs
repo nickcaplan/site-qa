@@ -658,7 +658,74 @@ const REVEAL_PAIR = `<!doctype html>
 </html>
 `;
 
-const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+const REVEAL_BLOCKED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: a reveal control that cannot be clicked</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  #cover { position: fixed; inset: 0; background: rgba(0,0,0,.01); z-index: 9; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<div id="cover"></div>
+<main>
+  <h1>Blocked reveal</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_ANCHORED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: a reveal where the control stays put</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+  h1 { padding: 0 1rem; }
+  .bar { position: sticky; top: 0; background: #fff; padding: .5rem 1rem; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><button type="button" id="reveal">Reveal all five</button></div>
+  <h1>Anchored reveal</h1>
+  <div style="height:2000px"></div>
+  <section id="answers"></section>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The page moves, the control does not: it is sticky, so the reader keeps
+    // the control exactly where it was. The documented exception.
+    window.scrollBy(0, 400);
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/reveal-blocked': REVEAL_BLOCKED, '/reveal-anchored': REVEAL_ANCHORED, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -706,6 +773,18 @@ test('every reveal control on a route is checked, not just the first', async () 
   assert.equal(hit.length, 1, `expected the second control to be the finding, got ${hit.length}`);
   assert.match(hit[0].message, /below the fold/);
   assert.match(String(hit[0].elements?.[0] || ''), /second|section/i);
+});
+
+test('a reveal control that cannot be clicked is a finding, not a silent skip', async () => {
+  const { findings } = await audit({ ...options('/reveal-blocked'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected a click finding, got ${hit.length}`);
+  assert.match(hit[0].message, /could not click the reveal control/);
+});
+
+test('a scroll that leaves the control where the reader sees it is not a finding', async () => {
+  const { findings } = await audit({ ...options('/reveal-anchored'), checks: ['reveal-all-in-view'] });
+  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
 });
 
 test('the clean page has no findings', async () => {

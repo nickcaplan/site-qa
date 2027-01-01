@@ -589,17 +589,14 @@ async function interactionFindings(page, name, browserPage) {
       }, trigger.path);
       if (!before) continue;
       const clean = () => browserPage.evaluate(() => document.querySelectorAll('[data-sr-known]').forEach((el) => { el.removeAttribute('data-sr-known'); el.removeAttribute('data-sr-was'); })).catch(() => {});
+      await browserPage.evaluate((sel) => { window.__srTrigger = sel; }, trigger.path).catch(() => {});
       try {
-        // A JS click, so the harness never scrolls the page itself: the only
-        // scroll this measures is the page's own reaction to the reveal.
-        await browserPage.evaluate((sel) => {
-          window.__srTrigger = sel;
-          const el = document.querySelector(sel);
-          if (!el) throw new Error('missing trigger');
-          el.click();
-        }, trigger.path);
+        // A real click, so a control that something covers or that cannot be
+        // clicked is reported rather than measured as a pass.
+        await browserPage.click(trigger.path, { timeout: 2000 });
       } catch {
         await clean();
+        add(`could not click the reveal control "${trigger.label.slice(0, 40)}", so its reveal was never measured`, { elements: [trigger.path] });
         continue;
       }
       await browserPage.waitForTimeout(250);
@@ -619,7 +616,10 @@ async function interactionFindings(page, name, browserPage) {
       // anchoring the page while content above is replaced, not the reader
       // being moved. Only a scroll that also moves the control counts.
       const moved = after.scrollY !== before.scrollY;
-      const anchored = moved && Math.abs(after.controlTop - before.top) <= 2;
+      // The documented exception: the browser anchoring the page while content
+      // above is replaced changes scrollY but leaves the control exactly where
+      // the reader sees it. That is not the reader being moved.
+      const anchored = moved && after.controlTop !== null && Math.abs(after.controlTop - before.top) <= 2;
       if (moved && !anchored) {
         add(`revealing everything scrolled the page ${after.scrollY - before.scrollY}px`, { elements: [trigger.path] });
       } else if (!moved && after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
