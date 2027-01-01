@@ -77,7 +77,7 @@ Compare like for like (phone, then desktop; cold, then warm). Flag a measured sl
 
 ## Screen rules
 
-Every screen is checked against the [design rules register](design-rules.md): one fact once, one "Last updated" as the final element, nothing rendered with nothing to show, ordinal dates, no control alone on a row, one dominant element, one style per control type, phone density, desktop as its own layout, and keyboard-only focus rings. Sixteen checks cover the register automatically (twelve blocking, four advisory); rules 6 to 9, 18 and 23 to 24 are review-only with a rubric.
+Sixteen checks cover the register automatically (twelve blocking, four advisory); rules 6 to 9, 18 and 23 to 24 are review-only with a rubric.
 
 Run the shared checks against the built site on every pre-merge gate, on the changed routes:
 

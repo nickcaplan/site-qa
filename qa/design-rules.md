@@ -42,6 +42,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 22 | Revealing everything at once leaves what it revealed on screen: the reader does not scroll to find it, and the page does not jump under them. | 31 Dec 2026, the quiz: "Reveal all 5" put the five answers below the fold, so revealing them meant scrolling. | Every screen with a reveal-all or expand-all control | `reveal-all-in-view` |
 | 23 | An overlay is judged in its open state, and it is sized to what it holds: a menu or dialog is looked at open on the screen, overlays the page rather than reflowing it, and carries no band of empty space around a small box. | 31 Dec 2026, the quiz share menu: the checks passed the pages loading but never looked at the menu open, and it overlapped the card below. The replacement started as a wide box with a band of empty space, and he asked for "a little modal". | Every screen with a menu, popover or dialog | Review only: open-state rubric, plus open-state screenshots on every UI verdict |
 | 24 | The palette is the site's own, not another product's house style. | 31 Dec 2026, the quiz read as another assistant's default: warm terracotta on deep green. He picked brass instead. | Every site | Review only: palette rubric, plus Slopstrap 17 for neon |
+| 22 | Every menu, dropdown, dialog, expanded row and filter panel is opened and captured at 320, 390 and desktop before a release passes, and the capture paths go in the release evidence. | 31 Dec 2026: a menu shipped detached from its trigger and overlapping the card below, after the page-level checks had passed it. | Every site | `interactive-state` + review |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -87,12 +88,12 @@ A control may be alone only where it is the row's whole purpose: a form's single
 - Body text stays within a readable measure (about 75 characters).
 - Compare the first screen at 1440 with the first screen at 390: desktop shows more, not the same list wider.
 
-### 11. No decorative motion
-Pass: nothing on the screen pulses, blinks or carries a status dot to draw the eye. A countdown, an open or closed state and a live status are written in words or shown with a static marker; motion is reserved for something the reader caused, such as a transition after a tap.
-A dot that only repeats a word already beside it is a finding; so is a pulse used to make a quiet element look alive.
-
 ### 10. Focus rings
 Public sites: the ring appears when a control is reached by keyboard and not after a pointer click. A product that needs an exception records it in its own overlay; the exception is not applied to public sites.
+
+### 18. No decorative motion
+Pass: nothing on the screen pulses, blinks or carries a status dot to draw the eye. A countdown, an open or closed state and a live status are written in words or shown with a static marker; motion is reserved for something the reader caused, such as a transition after a tap.
+A dot that only repeats a word already beside it is a finding; so is a pulse used to make a quiet element look alive.
 
 ### 19. Button icon
 Pass: the icon follows the label on the same line, separated by about a word space, and the label-plus-icon group is what reads as centred in the button. The icon is never to the left of the label, never on a line of its own, and never so close to the right-hand edge that a pill's rounded end touches it.
@@ -102,11 +103,18 @@ Review it on the rendered button at 320, 390 and 1440, in every theme the site s
 Exceptions: text links, list rows and cards whose arrow sits at the far edge, and cookie banners.
 
 ### 20. Phone views on cards
-Pass: the phone screen is shown whole, in its own proportions, at a size where its content can be read, in the same theme as that card's desktop shot, and it does not cover the card's headline or its name. A cropped or stretched phone is a finding, and so is a phone inset smaller than a quarter of its card at phone width or a seventh of it on desktop.
-The `phone-inset` check measures the rendered proportions against the image's own and its share of the card. Theme and what the phone actually shows are review.
+Pass: the phone screen is shown whole, in its own proportions, at a size where its content can be read, in the same theme as that card's desktop shot, and it does not cover the card's headline or its name. A cropped or stretched phone is a finding, and so is a phone inset smaller than 25% of its card at phone width or 15% of it on desktop.
+The `phone-inset` check measures the rendered proportions against the image's own (a 2% tolerance) and the phone's share of its card against those two minimums. Theme and what the phone actually shows are review.
 
 ### 21. Card images
 Pass: every card image has been opened and looked at, not merely loaded. No broken-image icon, no cookie banner, no half-loaded page, and the crop shows what the card is meant to show. Each site pins this with its own card-image parity test, which compares the rendered card against a committed reference and fails when the image drifts from it.
+
+### 22. Interactive states
+Pass: every control that opens something, whether a menu, dropdown, dialog, expanded row, filter panel or a native `details`/`summary` disclosure, is opened and looked at at 320, 390 and desktop. The open state stays inside the viewport, adds no horizontal scroll, is not clipped, and what opened closes with Escape: a dialog, menu or listbox that stays open after Escape is a finding.
+
+The `interactive-state` check opens up to six of them per route in priority order, including a native `details`/`summary` disclosure, captures one screenshot per state per width into `--shots` (default `/tmp/screen-rules-shots`), and fails when a control will not click, when an open state runs past the viewport, adds horizontal scroll, is a clipped dialog, or cannot be captured. A menu, listbox or dialog still open after Escape is reported, because the page is then measured through it. A control that opens nothing visible is a note, not a pass: capture it with whatever harness forces the state and name that capture in the evidence.
+
+What the open state looks like is review. The captures are the evidence; a passing static check, a unit test or a design intention is not.
 
 ### 22. Reveal all stays in view
 Pass: a control that reveals everything at once (Reveal all, Show all answers, Expand all) leaves the first newly revealed item on screen without the reader scrolling, and the page does not jump: the scroll position is the same before and after the click. The control itself stays where it was.
