@@ -45,6 +45,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 25 | The palette is the site's own, not another product's house style. | 31 Dec 2026, the quiz read as another assistant's default: warm terracotta on deep green. He picked brass instead. | Every site | Review only: palette rubric, plus Slopstrap 17 for neon |
 | 26 | No copy announces that a post is new: no "New post" opener, no "new!" or "just posted" label. A post is new because it has gone out. | 2 Jan 2027, a story slide: its top line announced that the post was new instead of naming what the slide was showing. | Every post caption, every story frame, and page copy | Review only: newness rubric |
 | 27 | A screenshot in a slide carries the frame of the device it came from: a phone frame around a mobile capture, a browser frame around a desktop capture. | 2 Jan 2027, a story slide for the clubs page: the mobile capture sat in a plain rounded box, so it read as an image of a page rather than a phone. | Every story slide, carousel slide, and any page that shows a screenshot | Review only: device-frame rubric, plus the slide generator's own assertion where slides are built from HTML |
+| 28 | A slide carries one instance of the brand mark, big enough to read at story size and placed in the layout rather than dropped in a corner; a third mark, counting any inside a capture, is a finding. | 2 Jan 2027, a story slide: the mark sat small and separate above the headline, the size of a favicon over a display headline. | Every story frame and deck slide | Review only: brand-mark rubric |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -142,6 +143,15 @@ Judge it on the copy as it will be published: the caption text and each frame's 
 Pass: every screenshot sits inside a frame that matches what it shows. A mobile capture gets a phone frame: proportional rounded corners, a thin bezel, and the notch or island of the capture's own device, with the capture filling the screen area and nothing stretched. A desktop capture gets a browser frame: a title bar with a tab strip or traffic lights, square top corners, the capture inside at its own proportions.
 Fail: a bare image, a plain rounded rectangle, a frame whose proportions do not match the capture, a capture cropped by its frame, or a shadow heavy enough to read as a sticker.
 Judge it at the size the slide is read. At 390 wide on a phone the frame must still read as a phone or a browser, not as a smudge of corner radius.
+
+### 28. Brand mark weight on a slide
+Pass: a slide carries one instance of the brand mark, at a size that reads at story size, and the mark sits in the layout rather than being dropped in a corner. A screenshot inside a device frame may show the mark again where it is part of the honest screen; a slide never shows the same logo more than twice counting the capture.
+
+Count the marks on the rendered slide, not in the design file: the slide's own mark, plus every mark visible inside any capture it holds. A third instance is a finding. The fix is to recapture the screen at a scroll position where the page's own header or footer is out of shot, not to paint over or crop the capture.
+
+Above a headline, a mark that measures less than an eighth of the slide's width is a finding. At story size the shape has to be recognisable and the name inside it readable, or large enough to sign the page with. A mark the size of a favicon over a display headline is not branding, it is a smudge.
+
+Judge it on the rendered slide at story size, 390 to 540 wide on the reader's screen, in the theme the slide uses, next to the brand's own material. Story frames and deck slides are both in scope, and a carousel counts as one deck.
 
 ## Running the checks
 
