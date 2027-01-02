@@ -46,6 +46,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 26 | No copy announces that a post is new: no "New post" opener, no "new!" or "just posted" label. A post is new because it has gone out. | 2 Jan 2027, a story slide: its top line announced that the post was new instead of naming what the slide was showing. | Every post caption, every story frame, and page copy | Review only: newness rubric |
 | 27 | A screenshot in a slide carries the frame of the device it came from: a phone frame around a mobile capture, a browser frame around a desktop capture. | 2 Jan 2027, a story slide for the clubs page: the mobile capture sat in a plain rounded box, so it read as an image of a page rather than a phone. | Every story slide, carousel slide, and any page that shows a screenshot | Review only: device-frame rubric, plus the slide generator's own assertion where slides are built from HTML |
 | 28 | A slide carries one instance of the brand mark, big enough to read at story size and placed in the layout rather than dropped in a corner; a third mark, counting any inside a capture, is a finding. | 2 Jan 2027, a story slide: the mark sat small and separate above the headline, the size of a favicon over a display headline. | Every story frame and deck slide | Review only: brand-mark rubric |
+| 29 | History, audit trails and lists of replaced or superseded content are collapsed by default, and the heading that opens them carries a count; only the record collapses, never the current content. | 2 Jan 2027, the studio page: the notes, the versions and the pictures a post had replaced all opened in full, so the page showed its audit before its content. | Every page with a history, audit trail or list of replaced content | Review only: collapsed-record rubric |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -152,6 +153,15 @@ Count the marks on the rendered slide, not in the design file: the slide's own m
 Above a headline, a mark that measures less than an eighth of the slide's width is a finding. At story size the shape has to be recognisable and the name inside it readable, or large enough to sign the page with. A mark the size of a favicon over a display headline is not branding, it is a smudge.
 
 Judge it on the rendered slide at story size, 390 to 540 wide on the reader's screen, in the theme the slide uses, next to the brand's own material. Story frames and deck slides are both in scope, and a carousel counts as one deck.
+
+### 29. History and audit stay collapsed
+Pass: history, audit trails and lists of replaced or superseded content are collapsed by default, and the heading that opens them carries a count. What the page shows first is the current content; the record of how it got there is one deliberate click away.
+
+A screen that opens with every revision, note or replaced picture listed in full spends the reader's attention on the audit instead of the work. The count is what says a record exists without making anyone read it: "History (12)", "Notes (3)", "Pictures replaced (2)".
+
+Only the record collapses, never the current content: a section that hides the thing the page is for behind a disclosure is a finding. When it opens, it opens where it sits, and the revealed list follows the same rules as any other revealed content (rule 23).
+
+Judge it on the rendered page with the sections closed, at 320, 390 and 1440: the current content is visible, each record section shows its name and its count, and nothing is expanded on first load. Opening one is a state worth a screenshot in the verdict.
 
 ## Running the checks
 
