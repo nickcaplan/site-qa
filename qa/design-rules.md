@@ -47,6 +47,8 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 27 | A screenshot in a slide carries the frame of the device it came from: a phone frame around a mobile capture, a browser frame around a desktop capture. | 2 Jan 2027, a story slide for the clubs page: the mobile capture sat in a plain rounded box, so it read as an image of a page rather than a phone. | Every story slide, carousel slide, and any page that shows a screenshot | Review only: device-frame rubric, plus the slide generator's own assertion where slides are built from HTML |
 | 28 | A slide carries one instance of the brand mark, big enough to read at story size and placed in the layout rather than dropped in a corner; a third mark, counting any inside a capture, is a finding. | 2 Jan 2027, a story slide: the mark sat small and separate above the headline, the size of a favicon over a display headline. | Every story frame and deck slide | Review only: brand-mark rubric |
 | 29 | History, audit trails and lists of replaced or superseded content are collapsed by default, and the heading that opens them carries a count; only the record collapses, never the current content. | 2 Jan 2027, the studio page: the notes, the versions and the pictures a post had replaced all opened in full, so the page showed its audit before its content. | Every page with a history, audit trail or list of replaced content | Review only: collapsed-record rubric |
+| 30 | A field whose values are a known set is a styled picker listing them, never a free-text box. | 2 Jan 2027, the studio's New post dialog: the account was a text box although the studio knows every account it posts to. | Every form and dialog | Review only: field-type rubric |
+| 31 | Hint text in a field is unmistakably a hint, or there is none: an empty field looks empty at a glance, and no example reads as a filled-in value. | 2 Jan 2027, the studio's New post dialog: the title's example text read as a value already typed in. | Every form and dialog | Review only: placeholder rubric |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -162,6 +164,20 @@ A screen that opens with every revision, note or replaced picture listed in full
 Only the record collapses, never the current content: a section that hides the thing the page is for behind a disclosure is a finding. When it opens, it opens where it sits, and the revealed list follows the same rules as any other revealed content (rule 23).
 
 Judge it on the rendered page with the sections closed, at 320, 390 and 1440: the current content is visible, each record section shows its name and its count, and nothing is expanded on first load. Opening one is a state worth a screenshot in the verdict.
+
+### 30. A field with a known set is a picker
+Pass: a field whose values are a known, finite set is a picker or select listing those values, styled like the form's other controls, with the label shown in the option where the value has a label and a handle. A free-text box is for values the app cannot list.
+
+A text box asks the person to remember and retype something the app already knows, and it lets in a value the app cannot use. Where the set is genuinely open, such as a title or a note, free text is right; where the app holds the accounts, the formats or the authors, the field offers them.
+
+Judge it on the open dialog: every field whose values are a fixed set is a picker, each option reads as the thing it selects, and the chosen value is visible before the form is submitted.
+
+### 31. A hint never reads as a value
+Pass: an empty field looks empty at a glance. Hint text is either absent or visibly quieter than a value, so nobody has to click into the field to find out whether something is filled in. Where the field's own label already says what to put there, the hint goes.
+
+An example sitting in the value colour reads as something already entered, and the reader has to test the field to find out. The label above the field is the instruction; a second instruction inside it is a place for a value to hide.
+
+Judge it on the open dialog at 320, 390 and 1440, in both themes: every empty field reads as empty without clicking, and nothing inside a field could be mistaken for typed content.
 
 ## Running the checks
 
