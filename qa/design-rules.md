@@ -43,6 +43,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 23 | Revealing everything at once leaves what it revealed on screen: the reader does not scroll to find it, and the page does not jump under them. | 31 Dec 2026, the quiz: "Reveal all 5" put the five answers below the fold, so revealing them meant scrolling. | Every screen with a reveal-all or expand-all control | `reveal-all-in-view` |
 | 24 | An overlay is judged in its open state, and it is sized to what it holds: a menu or dialog is looked at open on the screen, overlays the page rather than reflowing it, and carries no band of empty space around a small box. | 31 Dec 2026, the quiz share menu: the checks passed the pages loading but never looked at the menu open, and it overlapped the card below. The replacement started as a wide box with a band of empty space, and he asked for "a little modal". | Every screen with a menu, popover or dialog | Review only: open-state rubric, plus open-state screenshots on every UI verdict |
 | 25 | The palette is the site's own, not another product's house style. | 31 Dec 2026, the quiz read as another assistant's default: warm terracotta on deep green. He picked brass instead. | Every site | Review only: palette rubric, plus Slopstrap 17 for neon |
+| 26 | No copy announces that a post is new: no "New post" opener, no "new!" or "just posted" label. A post is new because it has gone out. | 2 Jan 2027, a story slide: its top line announced that the post was new instead of naming what the slide was showing. | Every post caption, every story frame, and page copy | Review only: newness rubric |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -130,6 +131,11 @@ A menu that detaches from its own control, a box that overlaps the card below it
 ### 25. The palette is the site's own
 Pass: the colours were chosen for this subject and this organisation, and they do not reproduce another product's house style. Warm terracotta or orange on a deep forest green reads as an assistant's default, and so does purple, indigo or cyan neon (Slopstrap 17). The name the palette would be described by should not be another company's.
 Judge it on the rendered page at 390 and 1440 in every theme, next to the brand's own material. A palette that was replaced must be checked across the share card, the favicon and the print artefacts, not only the page.
+
+### 26. No announcing that a post is new
+Pass: the copy leads with the thing itself, whether that is the quiz, the page, the event or the offer, and nothing in the caption, the frame or the page says the post is new. "New post", "New!", "Just posted", "Fresh from the blog" and the like are all findings, wherever they sit.
+A post is new because it has gone out, so the line spends the most valuable space on something the reader already knows. The fix is to cut the announcement, not to move it lower down.
+Judge it on the copy as it will be published: the caption text and each frame's own words, read in order. Where the same wording appears in page copy, the same test applies by reading the rendered page.
 
 ## Running the checks
 
