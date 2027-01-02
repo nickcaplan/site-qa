@@ -44,6 +44,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 24 | An overlay is judged in its open state, and it is sized to what it holds: a menu or dialog is looked at open on the screen, overlays the page rather than reflowing it, and carries no band of empty space around a small box. | 31 Dec 2026, the quiz share menu: the checks passed the pages loading but never looked at the menu open, and it overlapped the card below. The replacement started as a wide box with a band of empty space, and he asked for "a little modal". | Every screen with a menu, popover or dialog | Review only: open-state rubric, plus open-state screenshots on every UI verdict |
 | 25 | The palette is the site's own, not another product's house style. | 31 Dec 2026, the quiz read as another assistant's default: warm terracotta on deep green. He picked brass instead. | Every site | Review only: palette rubric, plus Slopstrap 17 for neon |
 | 26 | No copy announces that a post is new: no "New post" opener, no "new!" or "just posted" label. A post is new because it has gone out. | 2 Jan 2027, a story slide: its top line announced that the post was new instead of naming what the slide was showing. | Every post caption, every story frame, and page copy | Review only: newness rubric |
+| 27 | A screenshot in a slide carries the frame of the device it came from: a phone frame around a mobile capture, a browser frame around a desktop capture. | 2 Jan 2027, a story slide for the clubs page: the mobile capture sat in a plain rounded box, so it read as an image of a page rather than a phone. | Every story slide, carousel slide, and any page that shows a screenshot | Review only: device-frame rubric, plus the slide generator's own assertion where slides are built from HTML |
 
 Already covered by existing gates, so not repeated here: stable controls between states, wrapping and mid-word breaks, no em dashes, the 17-item Slopstrap checklist, past events shown as upcoming, and before-and-after PR screenshots.
 
@@ -136,6 +137,11 @@ Judge it on the rendered page at 390 and 1440 in every theme, next to the brand'
 Pass: the copy leads with the thing itself, whether that is the quiz, the page, the event or the offer, and nothing in the caption, the frame or the page says the post is new. "New post", "New!", "Just posted", "Fresh from the blog" and the like are all findings, wherever they sit.
 A post is new because it has gone out, so the line spends the most valuable space on something the reader already knows. The fix is to cut the announcement, not to move it lower down.
 Judge it on the copy as it will be published: the caption text and each frame's own words, read in order. Where the same wording appears in page copy, the same test applies by reading the rendered page.
+
+### 27. Device frames on screenshots
+Pass: every screenshot sits inside a frame that matches what it shows. A mobile capture gets a phone frame: proportional rounded corners, a thin bezel, and the notch or island of the capture's own device, with the capture filling the screen area and nothing stretched. A desktop capture gets a browser frame: a title bar with a tab strip or traffic lights, square top corners, the capture inside at its own proportions.
+Fail: a bare image, a plain rounded rectangle, a frame whose proportions do not match the capture, a capture cropped by its frame, or a shadow heavy enough to read as a sticker.
+Judge it at the size the slide is read. At 390 wide on a phone the frame must still read as a phone or a browser, not as a smudge of corner radius.
 
 ## Running the checks
 
